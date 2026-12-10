@@ -23,13 +23,18 @@ MyDay/
 
 ## API
 
-| Method | URL                         | What it does              |
-|--------|-----------------------------|---------------------------|
-| GET    | `/api/activities`           | List all activities       |
-| GET    | `/api/activities?date=2026-12-10` | Activities on one day |
-| POST   | `/api/activities`           | Add an activity           |
-| PUT    | `/api/activities/{id}`      | Edit / mark as done       |
-| DELETE | `/api/activities/{id}`      | Delete an activity        |
+| Method | URL                                    | What it does                                   |
+|--------|----------------------------------------|------------------------------------------------|
+| GET    | `/api/activities`                      | List all activities                            |
+| GET    | `/api/activities?date=2026-12-10`      | Activities on one day                          |
+| POST   | `/api/activities`                      | Add an activity (or a repeating series)        |
+| POST   | `/api/activities/bulk`                 | Put deleted activities back (Undo)             |
+| PUT    | `/api/activities/{id}?scope=one`       | Edit one activity / mark as done               |
+| PUT    | `/api/activities/{id}?scope=all`       | Edit every activity in the same series         |
+| DELETE | `/api/activities/{id}?scope=one`       | Delete one activity                            |
+| DELETE | `/api/activities/{id}?scope=all`       | Delete every activity in the same series       |
+
+POST, PUT and bulk return a list of the activities that were saved.
 
 Example body:
 
@@ -38,6 +43,18 @@ Example body:
 ```
 
 Categories: `kuliah` (Class), `kerja` (Work), `pribadi` (Personal), `olahraga` (Exercise), `lainnya` (Other).
+
+### Repeating activities
+
+Add `"repeat"` (`daily`, `weekly` or `monthly`) and `"repeatUntil"` (a date, at most 1 year after `"date"`):
+
+```json
+{ "title": "Gym", "date": "2026-12-10", "start": "18:00", "cat": "olahraga", "repeat": "weekly", "repeatUntil": "2027-12-10" }
+```
+
+The server saves one activity per date, all with the same `seriesId`, so each one can be
+marked done on its own and the whole series can be edited or deleted together.
+A monthly repeat on the 29th–31st falls on the last day of shorter months.
 
 ## Run it
 

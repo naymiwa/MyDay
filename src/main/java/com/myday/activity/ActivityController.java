@@ -8,17 +8,23 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * REST API used by the web page (static/index.html).
  *
- *   GET    /api/activities             all activities
- *   GET    /api/activities?date=...    activities on one day (YYYY-MM-DD)
- *   POST   /api/activities             add
- *   PUT    /api/activities/{id}        edit (also used to mark done)
- *   DELETE /api/activities/{id}        delete
+ *   GET    /api/activities                   all activities
+ *   GET    /api/activities?date=...          activities on one day (YYYY-MM-DD)
+ *   POST   /api/activities                   add (with "repeat": daily/weekly/monthly and
+ *                                            "repeatUntil" it adds one copy per date, up to 1 year)
+ *   POST   /api/activities/bulk              put back a list of activities (used by "Undo")
+ *   PUT    /api/activities/{id}?scope=one    edit one activity (also used to mark done)
+ *   PUT    /api/activities/{id}?scope=all    edit every activity in the same series
+ *   DELETE /api/activities/{id}?scope=one    delete one activity
+ *   DELETE /api/activities/{id}?scope=all    delete every activity in the same series
  */
 @RestController
 @RequestMapping("/api/activities")
@@ -41,34 +47,111 @@ public class ActivityController {
 
     @GetMapping("/{id}")
     public Activity get(@PathVariable Long id) {
-        return repository.findById(id).orElseThrow(this::notFound);
+        return find(id);
     }
 
+    /** Returns every activity that was created: one, or one per date for a repeat. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Activity create(@Valid @RequestBody Activity activity) {
+    public List<Activity> create(@Valid @RequestBody Activity activity) {
         checkTimes(activity);
         activity.setId(null);
-        return repository.save(activity);
-    }
+        activity.setDone(false);
 
-    @PutMapping("/{id}")
-    public Activity update(@PathVariable Long id, @Valid @RequestBody Activity activity) {
-        if (!repository.existsById(id)) {
-            throw notFound();
+        if ("none".equals(activity.getRepeat())) {
+            activity.setSeriesId(null);
+            return List.of(repository.save(activity));
         }
-        checkTimes(activity);
-        activity.setId(id);
-        return repository.save(activity);
+
+        LocalDate first = activity.getDate();
+        LocalDate maxEnd = first.plusYears(1);
+        LocalDate until = activity.getRepeatUntil() == null ? maxEnd : activity.getRepeatUntil();
+        if (until.isBefore(first)) {
+            throw badRequest("The repeat end date must be on or after the start date.");
+        }
+        if (until.isAfter(maxEnd)) {
+            throw badRequest("Repeats can last up to 1 year.");
+        }
+
+        activity.setSeriesId(UUID.randomUUID().toString());
+        List<Activity> copies = new ArrayList<>();
+        for (int i = 0; ; i++) {
+            // Always count from the first date, so a monthly repeat on the 31st
+            // lands on the last day of shorter months and returns to the 31st after.
+            LocalDate d = switch (activity.getRepeat()) {
+                case "daily" -> first.plusDays(i);
+                case "weekly" -> first.plusWeeks(i);
+                default -> first.plusMonths(i);
+            };
+            if (d.isAfter(until)) {
+                break;
+            }
+            copies.add(activity.copyOn(d));
+        }
+        return repository.saveAll(copies);
     }
 
+    /** Saves a list of activities again, keeping their series, repeat and done state (for "Undo"). */
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<Activity> restore(@RequestBody List<@Valid Activity> activities) {
+        if (activities.size() > 400) {
+            throw badRequest("Too many activities at once.");
+        }
+        for (Activity a : activities) {
+            if (a.getTitle() == null || a.getTitle().isBlank() || a.getDate() == null || a.getStart() == null) {
+                throw badRequest("Some activities are missing a name, date or start time.");
+            }
+            checkTimes(a);
+            a.setId(null);
+        }
+        return repository.saveAll(activities);
+    }
+
+    /**
+     * scope=one: changes only this activity.
+     * scope=all: this activity gets every change; the others in its series get the
+     *            new name, times, category and notes (their dates and done state stay).
+     * Returns every activity that changed.
+     */
+    @PutMapping("/{id}")
+    public List<Activity> update(@PathVariable Long id,
+                                 @RequestParam(defaultValue = "one") String scope,
+                                 @Valid @RequestBody Activity changes) {
+        Activity current = find(id);
+        checkTimes(changes);
+
+        // The repeat and series cannot be changed by editing.
+        changes.setId(id);
+        changes.setRepeat(current.getRepeat());
+        changes.setSeriesId(current.getSeriesId());
+
+        if (!"all".equals(scope) || current.getSeriesId() == null) {
+            return List.of(repository.save(changes));
+        }
+
+        List<Activity> changed = new ArrayList<>();
+        for (Activity a : repository.findBySeriesId(current.getSeriesId())) {
+            if (a.getId().equals(id)) {
+                continue;
+            }
+            a.copyDetailsFrom(changes);
+            changed.add(a);
+        }
+        changed.add(changes);
+        return repository.saveAll(changed);
+    }
+
+    /** scope=one deletes this activity; scope=all deletes its whole series. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
-            throw notFound();
+    public void delete(@PathVariable Long id, @RequestParam(defaultValue = "one") String scope) {
+        Activity current = find(id);
+        if ("all".equals(scope) && current.getSeriesId() != null) {
+            repository.deleteAll(repository.findBySeriesId(current.getSeriesId()));
+        } else {
+            repository.deleteById(id);
         }
-        repository.deleteById(id);
     }
 
     /** Sends the first validation message back as {"message": "..."} so the page can show it. */
@@ -84,13 +167,18 @@ public class ActivityController {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", String.valueOf(e.getReason())));
     }
 
+    private Activity find(Long id) {
+        return repository.findById(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found."));
+    }
+
     private void checkTimes(Activity a) {
         if (a.getEnd() != null && !a.getEnd().isEmpty() && a.getEnd().compareTo(a.getStart()) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End time must be after the start time.");
+            throw badRequest("End time must be after the start time.");
         }
     }
 
-    private ResponseStatusException notFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found.");
+    private ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

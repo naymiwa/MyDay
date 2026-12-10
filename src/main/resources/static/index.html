@@ -99,11 +99,20 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
 .f textarea{min-height:80px;resize:vertical}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cg{display:flex;flex-wrap:wrap;gap:8px}
-.cg label{cursor:pointer}
+.cg label{cursor:pointer;position:relative}
+[hidden]{display:none!important}
 .cg input{position:absolute;opacity:0}
 .cg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;font-weight:600;font-size:15px;color:#16151c}
 .cg input:checked+span{box-shadow:0 3px 0 var(--sh);outline:2px solid var(--line)}
 .cg input:focus-visible+span{outline:3px solid var(--lav2)}
+.cg.plain span{background:var(--card);color:var(--ink)}
+.cg.plain input:checked+span{background:var(--yel);color:#16151c}
+.until{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.until input{width:auto;flex:0 1 190px}
+.f small,.dinfo{color:var(--mute);font-size:14px}
+.dinfo{margin:0 0 18px}
+.tag.rep{background:var(--card);color:var(--ink);margin-left:6px}
+.tag.rep svg{width:14px;height:14px}
 .err{color:#c0392b;font-size:14px;min-height:20px;margin:-6px 0 8px}
 .sheet-a{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:600;z-index:20;transition:.25s;white-space:nowrap}
@@ -226,6 +235,10 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
       <div class="f"><label for="fEnd">End</label><input id="fEnd" type="time"></div>
     </div>
     <div class="f"><label>Category</label><div class="cg" id="fCat"></div></div>
+    <div class="f" id="repBox"><label>Repeat</label><div class="cg plain" id="fRep"></div>
+      <div class="until" id="untilBox" hidden><label for="fUntil">Until</label><input id="fUntil" type="date"><small id="repInfo"></small></div>
+    </div>
+    <div class="f" id="scopeBox" hidden><label>Apply changes to</label><div class="cg plain" id="fScope"></div><small id="seriesInfo"></small></div>
     <div class="f"><label for="fNote">Notes</label><textarea id="fNote" maxlength="200" placeholder="Optional: location, link, etc."></textarea></div>
     <div class="err" id="err"></div>
     <div class="sheet-a">
@@ -233,6 +246,17 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
       <button type="submit" class="btn pri">Save<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
   </form>
+</dialog>
+<dialog id="delDlg">
+  <div class="box sheet">
+    <h3>Delete a repeating activity?</h3>
+    <p class="dinfo" id="delInfo"></p>
+    <div class="sheet-a">
+      <button type="button" data-scope="cancel" class="btn">Cancel</button>
+      <button type="button" data-scope="one" class="btn yel">Only this one</button>
+      <button type="button" data-scope="all" class="btn pink">All in this series</button>
+    </div>
+  </div>
 </dialog>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
 
@@ -257,8 +281,24 @@ async function api(method,url,body){
  if(!r.ok){let m='Something went wrong. Please try again.';try{m=(await r.json()).message||m}catch(e){}throw new Error(m)}
  return r.status===204?null:r.json();
 }
-const norm=a=>({id:String(a.id),title:a.title,date:a.date,start:a.start,end:a.end||'',cat:a.cat||'lainnya',note:a.note||'',done:!!a.done});
-const body=i=>({title:i.title,date:i.date,start:i.start,end:i.end,cat:i.cat,note:i.note,done:i.done});
+const norm=a=>({id:String(a.id),title:a.title,date:a.date,start:a.start,end:a.end||'',cat:a.cat||'lainnya',note:a.note||'',done:!!a.done,repeat:a.repeat||'none',seriesId:a.seriesId||null});
+const body=i=>({title:i.title,date:i.date,start:i.start,end:i.end,cat:i.cat,note:i.note,done:i.done,repeat:i.repeat||'none',seriesId:i.seriesId||null});
+const putBack=list=>{for(const a of list.map(norm)){const k=items.findIndex(x=>x.id===a.id);if(k<0)items.push(a);else items[k]=a}};
+
+/* ---------- Repeat helpers (same rules as the Java server) ---------- */
+const REPS=[{id:'none',n:'Does not repeat'},{id:'daily',n:'Every day'},{id:'weekly',n:'Every week'},{id:'monthly',n:'Every month'}];
+const REP_TAG={daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
+const plusMonths=(s,k)=>{const d=parse(s),t=new Date(d.getFullYear(),d.getMonth()+k,1);const dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d.getDate(),dim));return ymd(t)};
+const plusYear=s=>plusMonths(s,12);
+function repDates(start,rep,until){
+ const out=[];if(rep==='none'||!start||!until)return out;
+ for(let k=0;k<400;k++){let s;
+  if(rep==='monthly')s=plusMonths(start,k);
+  else{const d=parse(start);d.setDate(d.getDate()+k*(rep==='weekly'?7:1));s=ymd(d)}
+  if(s>until)break;out.push(s)}
+ return out;
+}
+const nice=s=>{const d=parse(s);return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)} ${d.getFullYear()}`};
 
 let items=[],loaded=false;
 let sel=todayS(),weekStart=startOfWeek(parse(sel)),filter='all',hideDone=false,editId=null,lastDel=null,tt;
@@ -299,11 +339,30 @@ function render(){
  $('list').innerHTML=list.map(i=>{const c=catOf(i.cat),cur=isToday&&!i.done&&toM(i.start)<=nowM&&nowM<toM(i.end||i.start);
   return `<li class="item${i.done?' done':''}${cur?' now':''}"><div class="time">${esc(i.start)}<small>${i.end?'– '+esc(i.end):''}</small></div>
   <div class="box card"><button class="chk" data-t="${esc(i.id)}" aria-label="${i.done?'Mark as not done':'Mark as done'}: ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></button>
-  <div><h4>${esc(i.title)}</h4>${i.note?`<p>${esc(i.note)}</p>`:''}<span class="tag" style="background:${c.c}">${c.n}</span></div>
+  <div><h4>${esc(i.title)}</h4>${i.note?`<p>${esc(i.note)}</p>`:''}<span class="tag" style="background:${c.c}">${c.n}</span>${i.seriesId&&REP_TAG[i.repeat]?`<span class="tag rep"><svg class="ico" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>${REP_TAG[i.repeat]}</span>`:''}</div>
   <div class="acts"><button class="ed" data-e="${esc(i.id)}" aria-label="Edit ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button><button class="del" data-x="${esc(i.id)}" aria-label="Delete ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div></li>`}).join('');
 }
 
 $('fCat').innerHTML=CATS.map((c,k)=>`<label><input type="radio" name="cat" value="${c.id}"${k===0?' checked':''}><span style="background:${c.c}">${c.n}</span></label>`).join('');
+$('fRep').innerHTML=REPS.map((r,k)=>`<label><input type="radio" name="rep" value="${r.id}"${k===0?' checked':''}><span>${r.n}</span></label>`).join('');
+$('fScope').innerHTML=`<label><input type="radio" name="scope" value="one" checked><span>This activity only</span></label><label><input type="radio" name="scope" value="all"><span>All in this series</span></label>`;
+const repVal=()=>document.querySelector('#fRep input:checked').value;
+
+/* Shows the "Until" date and how many activities a repeat will add. */
+function updateRepeat(){
+ const rep=repVal(),date=$('fDate').value;
+ $('untilBox').hidden=rep==='none';
+ if(rep==='none'||!date)return;
+ const max=plusYear(date);
+ $('fUntil').min=date;$('fUntil').max=max;
+ if(!$('fUntil').value||$('fUntil').value<date||$('fUntil').value>max)$('fUntil').value=max;
+ const ds=repDates(date,rep,$('fUntil').value);
+ $('repInfo').textContent=ds.length?`Adds ${ds.length} activities, the last on ${nice(ds[ds.length-1])}. Up to 1 year.`:'';
+}
+$('fRep').addEventListener('change',updateRepeat);
+$('fDate').addEventListener('change',updateRepeat);
+$('fUntil').addEventListener('change',updateRepeat);
+
 function openForm(id){
  editId=id||null;const it=items.find(i=>i.id===id);
  $('dlgT').textContent=it?'Edit activity':'Add activity';$('err').textContent='';
@@ -312,6 +371,14 @@ function openForm(id){
  $('fStart').value=it?it.start:`${pad(nh)}:00`;$('fEnd').value=it?it.end:`${pad(nh+1)}:00`;
  $('fNote').value=it?it.note:'';
  document.querySelector(`#fCat input[value="${it?it.cat:'kuliah'}"]`).checked=true;
+ // Repeat is chosen when adding; a repeating activity being edited asks what to change instead.
+ document.querySelector('#fRep input[value="none"]').checked=true;$('fUntil').value='';
+ $('repBox').hidden=!!it;
+ const series=it&&it.seriesId?items.filter(x=>x.seriesId===it.seriesId):[];
+ $('scopeBox').hidden=!series.length;
+ document.querySelector('#fScope input[value="one"]').checked=true;
+ if(series.length)$('seriesInfo').textContent=`Part of a ${(REP_TAG[it.repeat]||'').toLowerCase()} series (${series.length} activities). "All" changes the name, times, category and notes; each date stays the same.`;
+ updateRepeat();
  $('dlg').showModal();$('fTitle').focus();
 }
 $('form').addEventListener('submit',async e=>{e.preventDefault();
@@ -319,29 +386,59 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
  if(!v.title)return $('err').textContent='Please enter an activity name.';
  if(!v.date||!v.start)return $('err').textContent='Date and start time are required.';
  if(v.end&&v.end<=v.start)return $('err').textContent='End time must be after the start time.';
+ const rep=editId?'none':repVal(),until=$('fUntil').value;
+ if(rep!=='none'){
+  if(!until||until<v.date)return $('err').textContent='The repeat end date must be on or after the start date.';
+  if(until>plusYear(v.date))return $('err').textContent='Repeats can last up to 1 year.';
+ }
  const btn=$('form').querySelector('[type=submit]');btn.disabled=true;
  try{
-  if(editId){const old=items.find(i=>i.id===editId);const saved=norm(await api('PUT',`${API}/${editId}`,body({...old,...v})));items[items.indexOf(old)]=saved;toast('Activity updated',false)}
-  else{items.push(norm(await api('POST',API,body({...v,done:false}))));toast('Activity added',false)}
+  if(editId){
+   const old=items.find(i=>i.id===editId),scope=document.querySelector('#fScope input:checked').value;
+   const saved=await api('PUT',`${API}/${editId}?scope=${scope}`,body({...old,...v}));putBack(saved);
+   toast(saved.length>1?`Updated ${saved.length} activities`:'Activity updated',false);
+  }else{
+   const added=await api('POST',API,{...body({...v,done:false}),repeat:rep,repeatUntil:rep==='none'?null:until});putBack(added);
+   toast(added.length>1?`Added ${added.length} activities`:'Activity added',false);
+  }
   sel=v.date;weekStart=startOfWeek(parse(sel));$('dlg').close();render();
  }catch(err){$('err').textContent=err.message}
  finally{btn.disabled=false}
 });
+
+/* Asks "only this one" or "all in this series"; resolves to 'one', 'all' or 'cancel'. */
+function askDelete(it,count){
+ $('delInfo').textContent=`"${it.title}" repeats ${(REP_TAG[it.repeat]||'').toLowerCase()} (${count} activities).`;
+ const d=$('delDlg');d.showModal();
+ return new Promise(res=>{
+  const done=v=>{d.removeEventListener('click',onClick);d.removeEventListener('cancel',onEsc);if(d.open)d.close();res(v)};
+  const onClick=e=>{const b=e.target.closest('[data-scope]');if(b)done(b.dataset.scope);else if(e.target===d)done('cancel')};
+  const onEsc=e=>{e.preventDefault();done('cancel')};
+  d.addEventListener('click',onClick);d.addEventListener('cancel',onEsc);
+ });
+}
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 
 function toast(t,undo){$('toastT').textContent=t;$('undo').style.display=undo?'':'none';$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),undo?5000:2600)}
-$('undo').onclick=async()=>{$('toast').classList.remove('show');if(!lastDel)return;const it=lastDel;lastDel=null;
- try{items.push(norm(await api('POST',API,body(it))));render()}catch(e){toast(e.message,false)}};
+$('undo').onclick=async()=>{$('toast').classList.remove('show');if(!lastDel)return;const list=lastDel;lastDel=null;
+ try{putBack(await api('POST',`${API}/bulk`,list.map(body)));render()}catch(e){toast(e.message,false)}};
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.d){sel=b.dataset.d;render()}
  else if(b.dataset.c){filter=b.dataset.c;render()}
  else if(b.dataset.t){const it=items.find(i=>i.id===b.dataset.t);it.done=!it.done;render();
-  try{await api('PUT',`${API}/${it.id}`,body(it))}catch(err){it.done=!it.done;render();toast(err.message,false)}}
+  try{await api('PUT',`${API}/${it.id}?scope=one`,body(it))}catch(err){it.done=!it.done;render();toast(err.message,false)}}
  else if(b.dataset.e)openForm(b.dataset.e);
- else if(b.dataset.x){const k=items.findIndex(i=>i.id===b.dataset.x),it=items[k];items.splice(k,1);render();
-  try{await api('DELETE',`${API}/${it.id}`);lastDel=it;toast('Activity deleted',true)}catch(err){items.splice(k,0,it);render();toast(err.message,false)}}
+ else if(b.dataset.x){
+  const it=items.find(i=>i.id===b.dataset.x);if(!it)return;
+  const series=it.seriesId?items.filter(x=>x.seriesId===it.seriesId):[it];
+  let scope='one';
+  if(series.length>1){scope=await askDelete(it,series.length);if(scope==='cancel')return}
+  const gone=scope==='all'?series:[it],before=items;
+  items=items.filter(x=>!gone.includes(x));render();
+  try{await api('DELETE',`${API}/${it.id}?scope=${scope}`);lastDel=gone;toast(gone.length>1?`Deleted ${gone.length} activities`:'Activity deleted',true)}
+  catch(err){items=before;render();toast(err.message,false)}}
  else if('add' in b.dataset)openForm();
  else if('retry' in b.dataset)load();
 });

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -15,10 +16,13 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * Database step (later): delete this class and replace it with
  *
- *   public interface ActivityRepository extends JpaRepository<Activity, Long> {}
+ *   public interface ActivityRepository extends JpaRepository<Activity, Long> {
+ *       List<Activity> findBySeriesId(String seriesId);
+ *   }
  *
- * The method names below (findAll, findById, save, existsById, deleteById)
- * are the same as JpaRepository's, so the controller does not need to change.
+ * The method names below (findAll, findById, findBySeriesId, save, saveAll,
+ * existsById, deleteById, deleteAll) match Spring Data JPA's,
+ * so the controller does not need to change.
  */
 @Repository
 public class ActivityRepository {
@@ -36,6 +40,10 @@ public class ActivityRepository {
         return Optional.ofNullable(store.get(id));
     }
 
+    public List<Activity> findBySeriesId(String seriesId) {
+        return findAll().stream().filter(a -> Objects.equals(a.getSeriesId(), seriesId)).toList();
+    }
+
     public Activity save(Activity activity) {
         if (activity.getId() == null) {
             activity.setId(nextId.getAndIncrement());
@@ -44,11 +52,25 @@ public class ActivityRepository {
         return activity;
     }
 
+    public List<Activity> saveAll(Iterable<Activity> activities) {
+        List<Activity> saved = new ArrayList<>();
+        for (Activity a : activities) {
+            saved.add(save(a));
+        }
+        return saved;
+    }
+
     public boolean existsById(Long id) {
         return store.containsKey(id);
     }
 
     public void deleteById(Long id) {
         store.remove(id);
+    }
+
+    public void deleteAll(Iterable<Activity> activities) {
+        for (Activity a : activities) {
+            store.remove(a.getId());
+        }
     }
 }
