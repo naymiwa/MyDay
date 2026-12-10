@@ -109,7 +109,6 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:600;z-index:20;transition:.25s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{background:var(--yel);color:#16151c;border:0;border-radius:999px;min-height:36px;padding:0 14px;font-weight:800}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
 @media(max-width:860px){
  main{grid-template-columns:minmax(0,1fr);gap:20px}
  aside{position:static}
@@ -177,7 +176,6 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
     <label class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search activities…" aria-label="Search activities"></label>
     <div class="chips" id="chips"></div>
     <ul class="tl" id="list"></ul>
-    <p class="note" id="note">Sample activities are added each time the server starts. Data is kept in the Java server's memory until a database is connected.</p>
   </section>
 </main>
 
