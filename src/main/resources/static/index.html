@@ -63,7 +63,7 @@ h1 b{font-weight:800}
 .legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-radius:5px;margin-right:8px;vertical-align:-2px}
 .list-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .list-h h2{font-size:clamp(22px,2.4vw,28px);line-height:1.1}
-.search{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;min-height:48px;box-shadow:0 3px 0 var(--sh);margin-bottom:14px}
+.search{position:relative;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;min-height:48px;box-shadow:0 3px 0 var(--sh);margin-bottom:14px}
 .search input{border:0;background:none;outline:0;flex:1;font-size:16px;min-height:44px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px}
 .chip{flex:none;min-height:40px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;font-size:15px}
@@ -134,7 +134,16 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
 .hdr-r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .theme{background:var(--lav)}
 :root[data-theme=dark] .theme .moon,:root:not([data-theme=dark]) .theme .sun{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Peeking cat: hides behind the search bar, peeks up and waves every 10 seconds */
+.peek{position:absolute;bottom:100%;right:clamp(190px,30%,320px);width:84px;height:59px;overflow:hidden;pointer-events:none}
+.peek svg{display:block;width:84px;height:59px;transform:translateY(105%);animation:peek 10s ease-in-out 2s infinite}
+.peek .paw{transform-box:fill-box;transform-origin:50% 100%;animation:wave 10s ease-in-out 2s infinite}
+.peek .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 10s 2s infinite}
+@keyframes peek{0%,60%{transform:translateY(105%)}67%{transform:translateY(-4%)}70%,90%{transform:translateY(0)}97%,100%{transform:translateY(105%)}}
+@keyframes wave{0%,72%{transform:rotate(0)}75%{transform:rotate(-16deg)}78%{transform:rotate(10deg)}81%{transform:rotate(-16deg)}84%{transform:rotate(10deg)}87%,100%{transform:rotate(0)}}
+@keyframes blink{0%,85%{transform:scaleY(1)}86.5%{transform:scaleY(.1)}88%,100%{transform:scaleY(1)}}
+@media(max-width:600px){.peek{right:24px}.list-h{margin-bottom:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.peek{display:none}}
 </style>
 </head>
 <body>
@@ -173,7 +182,26 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
       <h2 id="dayTitle">Today's schedule</h2>
       <button class="btn pri" id="addTop"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add activity</button>
     </div>
-    <label class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search activities…" aria-label="Search activities"></label>
+    <label class="search">
+      <span class="peek" aria-hidden="true"><svg viewBox="0 0 120 84">
+        <g stroke="#1b1a20" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M20 50 L25 8 L54 28 Z M100 50 L95 8 L66 28 Z" fill="#f5a64f"/>
+          <path d="M29 38 L31 18 L45 28 Z M91 38 L89 18 L75 28 Z" fill="#f4a3a8" stroke="none"/>
+          <ellipse cx="60" cy="60" rx="45" ry="37" fill="#f5a64f"/>
+          <ellipse cx="60" cy="72" rx="27" ry="17" fill="#fde2b4" stroke="none"/>
+          <path d="M50 25q3 7 1 14M60 23v15M70 25q-3 7-1 14" stroke="#a8652a" stroke-width="4" fill="none"/>
+          <g class="eyes" stroke="none"><circle cx="42" cy="57" r="7.5" fill="#1b1a20"/><circle cx="78" cy="57" r="7.5" fill="#1b1a20"/><circle cx="44.5" cy="54" r="2.6" fill="#fff"/><circle cx="80.5" cy="54" r="2.6" fill="#fff"/></g>
+          <path d="M56.5 65h7l-3.5 3.5z" fill="#1b1a20" stroke-width="1.5"/>
+          <path d="M57 72q3 6 6 0z" fill="#f2828a" stroke-width="1.5"/>
+          <path d="M53 70q3.5 3.5 7 0q3.5 3.5 7 0" fill="none" stroke-width="2"/>
+          <ellipse cx="24" cy="82" rx="14" ry="10" fill="#f5a64f"/>
+          <path d="M20 78v5M28 78v5" fill="none" stroke-width="2"/>
+          <g class="paw"><rect x="90" y="36" width="25" height="52" rx="12.5" fill="#f5a64f"/>
+            <ellipse cx="102.5" cy="54" rx="6" ry="5" fill="#f4a3a8" stroke="none"/>
+            <circle cx="96" cy="44.5" r="2.8" fill="#f4a3a8" stroke="none"/><circle cx="102.5" cy="42" r="2.8" fill="#f4a3a8" stroke="none"/><circle cx="109" cy="44.5" r="2.8" fill="#f4a3a8" stroke="none"/></g>
+        </g>
+      </svg></span>
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search activities…" aria-label="Search activities"></label>
     <div class="chips" id="chips"></div>
     <ul class="tl" id="list"></ul>
   </section>
