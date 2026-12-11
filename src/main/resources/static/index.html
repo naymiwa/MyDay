@@ -164,6 +164,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 .pomo-modes button.on small{color:#16151c}
 .pomo-art{position:relative;background:var(--pink);border:2px solid var(--line);border-radius:22px;overflow:hidden;aspect-ratio:8/7;max-width:290px;margin:0 auto}
 .pomo-art svg{display:block;width:100%;height:100%}
+.pomo-bubble:empty{display:none}
 .pomo-bubble{position:absolute;top:10px;left:10px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700}
 .pomo-time{font-size:clamp(52px,12vw,68px);font-weight:800;text-align:center;line-height:1;margin:16px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .pomo-sub{text-align:center;color:var(--mute);font-weight:600;font-size:15px}
@@ -808,7 +809,7 @@ function renderPomo(){
  $('pomoBar').style.width=(100*(1-s/total)).toFixed(2)+'%';
  $('pomoBox').classList.toggle('brk',brk);
  const cat=$('pomoCat');cat.classList.toggle('brk',brk);cat.classList.toggle('paused',!P.running);
- $('pomoBubble').textContent=brk?(P.running?'Break time ♥':started?'Break paused':'Ready for a break'):(P.running?'Reading…':started?'Paused':'Ready to focus?');
+ $('pomoBubble').textContent=brk?(P.running?'':started?'Break paused':''):(P.running?'':started?'Paused':'');
  $('pomoDots').innerHTML=[1,2,3,4].map(k=>`<i class="${k<P.round||(k===P.round&&brk)?'on':''}"></i>`).join('');
  document.querySelectorAll('#pomoModes button').forEach(b=>b.classList.toggle('on',b.dataset.pm===P.mode));
  $('pomoLongLbl').textContent=P.longLen+'m';
