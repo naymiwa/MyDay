@@ -160,7 +160,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 @keyframes peek{0%,60%{transform:translateY(105%)}67%{transform:translateY(-4%)}70%,90%{transform:translateY(0)}97%,100%{transform:translateY(105%)}}
 @keyframes wave{0%,72%{transform:rotate(0)}75%{transform:rotate(-16deg)}78%{transform:rotate(10deg)}81%{transform:rotate(-16deg)}84%{transform:rotate(10deg)}87%,100%{transform:rotate(0)}}
 @keyframes blink{0%,85%{transform:scaleY(1)}86.5%{transform:scaleY(.1)}88%,100%{transform:scaleY(1)}}
-@media(max-width:600px){.peek{right:24px}.list-h{margin-bottom:30px}}
+@media(max-width:600px){.peek{right:24px}.list-h{margin-bottom:30px}.list-h h2{padding-right:100px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.peek{display:none}}
 </style>
 </head>
@@ -199,7 +199,6 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
   <section>
     <div class="list-h">
       <h2 id="dayTitle">Today's schedule</h2>
-      <button class="btn pri" id="addTop"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add activity</button>
     </div>
     <label class="search">
       <span class="peek" aria-hidden="true"><svg viewBox="0 0 120 84">
@@ -584,7 +583,7 @@ document.addEventListener('click',async e=>{if(skipClick)return;const b=e.target
 });
 const goToday=()=>{sel=todayS();weekStart=startOfWeek(new Date());render();window.scrollTo({top:0,behavior:'smooth'})};
 $('todayBtn').onclick=goToday;$('nToday').onclick=goToday;$('nHome').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-$('addTop').onclick=()=>openForm();$('fab').onclick=()=>openForm();$('nAdd').onclick=()=>openForm();
+$('fab').onclick=()=>openForm();$('nAdd').onclick=()=>openForm();
 $('nSearch').onclick=()=>{$('q').focus();$('q').scrollIntoView({block:'center',behavior:'smooth'})};
 $('nDone').onclick=()=>{hideDone=!hideDone;$('nDone').classList.toggle('on',hideDone);toast(hideDone?'Completed activities hidden':'Showing all activities',false);render()};
 $('prevW').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);renderWeek()};
