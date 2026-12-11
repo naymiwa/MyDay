@@ -33,6 +33,8 @@ MyDay/
 | PUT    | `/api/activities/{id}?scope=all`       | Edit every activity in the same series         |
 | DELETE | `/api/activities/{id}?scope=one`       | Delete one activity                            |
 | DELETE | `/api/activities/{id}?scope=all`       | Delete every activity in the same series       |
+| GET    | `/api/activities/export.ics`           | Download every activity as an `.ics` calendar file |
+| GET    | `/api/activities/export.ics?from=2026-12-01&to=2026-12-31` | Download only activities between two dates |
 
 POST, PUT and bulk return a list of the activities that were saved.
 
@@ -55,6 +57,22 @@ Add `"repeat"` (`daily`, `weekly` or `monthly`) and `"repeatUntil"` (a date, at 
 The server saves one activity per date, all with the same `seriesId`, so each one can be
 marked done on its own and the whole series can be edited or deleted together.
 A monthly repeat on the 29th–31st falls on the last day of shorter months.
+
+### Moving activities (drag and drop)
+
+Drag the ⠿ handle on a card. A bar appears with the days of the week and the 24 hours:
+drop on a day to move the activity to that day (same time), or on an hour to move it to
+that hour (same length). You can also drop on a day in the week strip, and hold over ‹ or ›
+to go to another week. On a phone, tap ⠿ and then tap a day or hour. Moving a repeating
+activity only moves that one date. Every move can be undone.
+
+### Export to Google Calendar (.ics)
+
+Click the calendar-download button at the top, choose everything, the week shown or your own
+dates, then **Download .ics**. In Google Calendar open ⚙ Settings → **Import & export**,
+choose `myday.ics` and click **Import**. Times are exported without a time zone, so Google
+Calendar uses your calendar's own time zone (08:00 stays 08:00). An activity without an end
+time becomes a 1-hour event.
 
 ## Run it
 
