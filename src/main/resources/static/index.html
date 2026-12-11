@@ -152,6 +152,51 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
 .day.over{background:var(--lav2);border-color:var(--line);outline:3px solid var(--line);color:#16151c}
 .day.over small{color:#16151c}
 body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
+/* Pomodoro focus timer */
+.pomo-btn span:empty{display:none}
+.pomo-btn.on{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 10px;border-radius:999px;background:var(--lav);font-weight:800;font-variant-numeric:tabular-nums}
+.pomo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pomo-top h3{margin:0}
+.pomo-modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.pomo-modes button{min-height:38px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.pomo-modes button small{font-weight:600;color:var(--mute);margin-left:4px}
+.pomo-modes button.on{background:var(--yel);color:#16151c;box-shadow:0 3px 0 var(--sh)}
+.pomo-modes button.on small{color:#16151c}
+.pomo-art{position:relative;background:var(--pink);border:2px solid var(--line);border-radius:22px;overflow:hidden;aspect-ratio:8/7;max-width:290px;margin:0 auto}
+.pomo-art svg{display:block;width:100%;height:100%}
+.pomo-bubble{position:absolute;top:10px;left:10px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700}
+.pomo-time{font-size:clamp(52px,12vw,68px);font-weight:800;text-align:center;line-height:1;margin:16px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.pomo-sub{text-align:center;color:var(--mute);font-weight:600;font-size:15px}
+.pomo-dots{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.pomo-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.pomo-dots i.on{background:var(--pink)}
+.pomo-bar{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 16px;background:var(--bg)}
+.pomo-bar i{display:block;height:100%;width:0;background:var(--lav2);transition:width .5s linear}
+.pomo.brk .pomo-bar i{background:var(--mint)}
+.pomo-ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:18px}
+.pomo-ctl .btn{min-width:150px;justify-content:center;min-height:52px;font-size:17px}
+.pomo-set{display:grid;gap:10px;border-top:2px dashed var(--mute);padding-top:14px}
+.pomo-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.pomo-row .cg{gap:6px}
+.pomo-row .cg span{min-height:34px;padding:0 12px;font-size:14px}
+.pomo-row .sw{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pomo-row .sw input{width:20px;height:20px;accent-color:var(--lav2);margin:0}
+.pomo-row .btn{min-height:34px;padding:0 12px;font-size:14px;box-shadow:0 2px 0 var(--sh)}
+.pomo-stat{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mute);font-weight:600}
+/* The reading cat: turns a page every 11 s while focusing, closes the book on breaks */
+.pomo-cat .flip{transform-box:view-box;transform-origin:158px 0;animation:pageflip 11s ease-in-out infinite}
+.pomo-cat .pupils{animation:read 11s ease-in-out infinite}
+.pomo-cat .blink{transform-box:fill-box;transform-origin:50% 50%;animation:pblink 5.5s infinite}
+.pomo-cat .heart{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:hfloat 3.2s ease-in infinite}
+.pomo-cat .heart+.heart{animation-delay:1.6s}
+.pomo-cat .breath{animation:breathe 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:112px 200px}
+.pomo-cat.paused *{animation-play-state:paused!important}
+.pomo-cat.brk .open-book,.pomo-cat.brk .pupils,.pomo-cat:not(.brk) .closed-book,.pomo-cat:not(.brk) .happy,.pomo-cat:not(.brk) .heart,.pomo-cat.paused .heart{display:none}
+@keyframes pageflip{0%,88%{transform:scaleX(1)}94%{transform:scaleX(.04)}100%{transform:scaleX(-1)}}
+@keyframes read{0%,100%{transform:translate(-3px,2px)}40%{transform:translate(3px,2px)}44%{transform:translate(-3px,5px)}84%{transform:translate(3px,5px)}92%{transform:translate(-2px,2px)}}
+@keyframes pblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes hfloat{0%{transform:translateY(12px) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-34px) scale(1);opacity:0}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 /* Peeking cat: hides behind the search bar, peeks up and waves every 10 seconds */
 .peek{position:absolute;bottom:100%;right:clamp(190px,30%,320px);width:84px;height:59px;overflow:hidden;pointer-events:none}
 .peek svg{display:block;width:84px;height:59px;transform:translateY(105%);animation:peek 10s ease-in-out 2s infinite}
@@ -160,14 +205,15 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 @keyframes peek{0%,60%{transform:translateY(105%)}67%{transform:translateY(-4%)}70%,90%{transform:translateY(0)}97%,100%{transform:translateY(105%)}}
 @keyframes wave{0%,72%{transform:rotate(0)}75%{transform:rotate(-16deg)}78%{transform:rotate(10deg)}81%{transform:rotate(-16deg)}84%{transform:rotate(10deg)}87%,100%{transform:rotate(0)}}
 @keyframes blink{0%,85%{transform:scaleY(1)}86.5%{transform:scaleY(.1)}88%,100%{transform:scaleY(1)}}
-@media(max-width:600px){.peek{right:24px}.list-h{margin-bottom:30px}.list-h h2{padding-right:100px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.peek{display:none}}
+@media(max-width:600px){.hdr-r{gap:6px}.hdr-r .ib{width:40px;height:40px}.pomo-btn.on{width:auto;padding:0 12px}.pomo-btn.on svg{display:none}#todayBtn{display:none}.peek{right:24px}.list-h{margin-bottom:30px}.list-h h2{padding-right:100px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.peek{display:none}.pomo-cat *{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><i><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>MyDay</div>
   <div class="hdr-r">
+    <button class="ib pomo-btn" id="pomoBtn" aria-label="Focus timer" title="Focus timer (Pomodoro)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="pomoBtnT"></span></button>
     <button class="ib" id="exportBtn" aria-label="Export to calendar (.ics)" title="Export to calendar (.ics)"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
     <button class="ib theme" id="themeBtn" aria-label="Switch to dark mode" title="Switch theme"><svg class="ico moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ico sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button class="btn yel" id="todayBtn"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</button>
@@ -285,6 +331,84 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <button type="submit" class="btn pri"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download .ics</button>
     </div>
   </form>
+</dialog>
+<dialog id="pomoDlg">
+  <div class="box sheet pomo" id="pomoBox">
+    <div class="pomo-top"><h3>Focus timer</h3><button type="button" class="ib" id="pomoClose" aria-label="Close focus timer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pomo-modes" id="pomoModes">
+      <button type="button" data-pm="focus">Focus<small>25m</small></button>
+      <button type="button" data-pm="short">Short break<small>5m</small></button>
+      <button type="button" data-pm="long">Long break<small id="pomoLongLbl">15m</small></button>
+    </div>
+    <div class="pomo-art">
+      <span class="pomo-bubble" id="pomoBubble"></span>
+      <svg class="pomo-cat paused" id="pomoCat" viewBox="0 0 240 210" aria-hidden="true">
+        <g stroke="#2a2326" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <g class="breath">
+            <path d="M58 214 C54 168 76 146 112 146 C150 146 172 170 170 214Z" fill="#fff8f1"/>
+            <path d="M48 76 L56 22 L100 46 Z" fill="#fff8f1"/>
+            <path d="M126 44 L168 20 L178 74 Z" fill="#fff8f1"/>
+            <path d="M60 60 L63 35 L85 48 Z" fill="#f6b8bd" stroke="none"/>
+            <path d="M141 46 L163 34 L167 60 Z" fill="#f6b8bd" stroke="none"/>
+            <ellipse cx="112" cy="94" rx="72" ry="56" fill="#fff8f1"/>
+            <ellipse cx="74" cy="122" rx="12" ry="8" fill="#f4a6b0" stroke="none" opacity=".8"/>
+            <ellipse cx="152" cy="122" rx="12" ry="8" fill="#f4a6b0" stroke="none" opacity=".8"/>
+            <path d="M42 108 L24 104 M42 118 L26 122 M182 108 L200 102 M182 118 L198 122" fill="none" stroke-width="4"/>
+            <g class="pupils" stroke="none"><g class="blink"><ellipse cx="86" cy="102" rx="5.5" ry="7.5" fill="#2a2326"/><ellipse cx="138" cy="102" rx="5.5" ry="7.5" fill="#2a2326"/></g></g>
+            <path class="happy" d="M78 105 q8 -9 16 0 M130 105 q8 -9 16 0" fill="none" stroke-width="4.5"/>
+            <rect x="62" y="84" width="46" height="36" rx="13" fill="none"/>
+            <rect x="116" y="84" width="46" height="36" rx="13" fill="none"/>
+            <path d="M108 97 q4 -4 8 0" fill="none" stroke-width="4"/>
+            <path d="M109 115 h6 l-3 3z" fill="#2a2326" stroke-width="2"/>
+            <path d="M104 123 q4 5 8 0 q4 5 8 0" fill="none" stroke-width="3.5"/>
+          </g>
+          <g class="open-book">
+            <path d="M158 154 L102 141 L102 200 L158 213 L214 198 L214 139 Z" fill="#8e8a8c"/>
+            <path d="M158 152 L108 142 L108 196 L158 207 Z" fill="#dcd8d6" stroke-width="3"/>
+            <path d="M118 157 v9 M126 159 v9 M134 161 v9 M118 180 l28 6" fill="none" stroke="#f08f9a" stroke-width="3.5"/>
+            <path d="M158 152 L208 140 L208 194 L158 207 Z" fill="#dcd8d6" stroke-width="3"/>
+            <path d="M168 162 l28 -7 M168 174 l28 -7 M168 186 l18 -4" fill="none" stroke="#f08f9a" stroke-width="3.5"/>
+            <g class="flip">
+              <path d="M158 152 L208 140 L208 194 L158 207 Z" fill="#e9e6e4" stroke-width="3"/>
+              <path d="M168 162 l28 -7 M168 174 l28 -7 M168 186 l18 -4" fill="none" stroke="#f08f9a" stroke-width="3.5"/>
+            </g>
+            <ellipse cx="108" cy="178" rx="13" ry="16" fill="#fff8f1"/>
+          </g>
+          <g class="closed-book">
+            <g transform="rotate(-10 152 178)">
+              <rect x="120" y="148" width="64" height="58" rx="7" fill="#8e8a8c"/>
+              <path d="M130 150 v54" fill="none" stroke-width="3"/>
+              <rect x="140" y="162" width="34" height="11" rx="4" fill="#f08f9a" stroke="none"/>
+            </g>
+            <ellipse cx="122" cy="182" rx="13" ry="15" fill="#fff8f1"/>
+            <ellipse cx="184" cy="170" rx="12" ry="14" fill="#fff8f1"/>
+          </g>
+          <path class="heart" d="M198 70 c-5 -8 -16 -3 -10 6 l10 10 l10 -10 c6 -9 -5 -14 -10 -6z" fill="#fff8f1" stroke-width="3"/>
+          <path class="heart" d="M30 60 c-4 -6 -12 -2 -8 4 l8 8 l8 -8 c4 -6 -4 -10 -8 -4z" fill="#fff8f1" stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+    <div class="pomo-time" id="pomoTime" role="timer">25:00</div>
+    <div class="pomo-sub" id="pomoSub"></div>
+    <div class="pomo-dots" id="pomoDots" aria-hidden="true"></div>
+    <div class="pomo-bar"><i id="pomoBar"></i></div>
+    <div class="pomo-ctl">
+      <button type="button" class="ib" id="pomoReset" aria-label="Reset timer" title="Reset"><svg class="ico" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
+      <button type="button" class="btn pri" id="pomoGo"></button>
+      <button type="button" class="ib" id="pomoSkip" aria-label="Skip to the next timer" title="Skip"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button>
+    </div>
+    <div class="pomo-set">
+      <div class="pomo-row"><span>Long break after 4 rounds</span><div class="cg plain" id="pomoLong">
+        <label><input type="radio" name="plong" value="15"><span>15m</span></label>
+        <label><input type="radio" name="plong" value="20"><span>20m</span></label>
+        <label><input type="radio" name="plong" value="25"><span>25m</span></label>
+        <label><input type="radio" name="plong" value="30"><span>30m</span></label>
+      </div></div>
+      <div class="pomo-row"><label class="sw"><input type="checkbox" id="pomoSound">Sound when time is up</label><button type="button" class="btn" id="pomoTest">Test sound</button></div>
+      <div class="pomo-row"><label class="sw"><input type="checkbox" id="pomoAuto">Start the next timer automatically</label></div>
+      <p class="pomo-stat" id="pomoDone"></p>
+    </div>
+  </div>
 </dialog>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
 
@@ -621,6 +745,108 @@ $('expForm').addEventListener('submit',e=>{e.preventDefault();
  $('expDlg').close();toast(`Exported ${plural(n)}`,false);
 });
 $('q').addEventListener('input',render);
+/* ---------- Pomodoro focus timer ----------
+   25 min focus → 5 min break, and after 4 focus rounds a long break (15–30 min).
+   The end time is saved, so the timer keeps going when the page reloads. */
+const POMO_KEY='myday.pomo';
+const P=Object.assign({mode:'focus',round:1,running:false,endAt:0,left:25*60,longLen:15,sound:true,auto:false,day:'',done:0},
+ (()=>{try{return JSON.parse(localStorage.getItem(POMO_KEY))||{}}catch(e){return{}}})());
+const MODE_NAME={focus:'Focus',short:'Short break',long:'Long break'};
+const durOf=m=>(m==='focus'?25:m==='short'?5:P.longLen)*60;
+const savePomo=()=>{try{localStorage.setItem(POMO_KEY,JSON.stringify(P))}catch(e){}};
+const remaining=()=>P.running?Math.max(0,Math.ceil((P.endAt-Date.now())/1000)):P.left;
+const mmss=s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`;
+const newDay=()=>{if(P.day!==todayS()){P.day=todayS();P.done=0}};
+
+/* A soft chime made with the Web Audio API (no sound file needed).
+   Rising notes = break starts, falling notes = back to focus. */
+let audio=null;
+function chime(kind,force){
+ if(!P.sound&&!force)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+  const notes=kind==='break'?[523.25,659.25,783.99,1046.5]:[1046.5,783.99,659.25,523.25];
+  const t0=audio.currentTime+.05;
+  for(let r=0;r<2;r++)notes.forEach((f,i)=>{
+   const t=t0+r*1.2+i*.18,o=audio.createOscillator(),g=audio.createGain();
+   o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.9);
+   o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1);
+  });
+ }catch(e){}
+}
+
+function startPomo(){
+ if(P.left<=0)P.left=durOf(P.mode);
+ P.running=true;P.endAt=Date.now()+P.left*1000;
+ if(P.sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}} // unlock sound on this click
+ savePomo();renderPomo();
+}
+function pausePomo(){P.left=remaining();P.running=false;P.endAt=0;savePomo();renderPomo()}
+function setPomoMode(m){P.mode=m;P.running=false;P.endAt=0;P.left=durOf(m);savePomo();renderPomo()}
+/* Called when a timer reaches 0 (natural) or is skipped. */
+function finishPhase(natural,silent){
+ newDay();
+ let next,msg;
+ if(P.mode==='focus'){
+  if(natural)P.done++;
+  next=P.round>=4?'long':'short';
+  msg=next==='long'?`4 rounds done! Take a ${P.longLen}-minute break`:'Focus done! Take a 5-minute break';
+ }else{
+  P.round=P.mode==='long'?1:Math.min(P.round+1,4);
+  next='focus';msg=`Break over. Round ${P.round}, let's focus`;
+ }
+ P.mode=next;P.left=durOf(next);P.running=false;P.endAt=0;
+ if(natural&&!silent){chime(next==='focus'?'focus':'break');toast(msg,false)}
+ if(P.auto&&!silent)startPomo();else{savePomo();renderPomo()}
+}
+function renderPomo(){
+ newDay();
+ const s=remaining(),total=durOf(P.mode),brk=P.mode!=='focus',started=P.running||s<total;
+ $('pomoTime').textContent=mmss(s);
+ $('pomoSub').textContent=P.mode==='focus'?`Round ${P.round} of 4`:P.mode==='long'?'Long break · you earned it':`Short break after round ${P.round}`;
+ $('pomoBar').style.width=(100*(1-s/total)).toFixed(2)+'%';
+ $('pomoBox').classList.toggle('brk',brk);
+ const cat=$('pomoCat');cat.classList.toggle('brk',brk);cat.classList.toggle('paused',!P.running);
+ $('pomoBubble').textContent=brk?(P.running?'Break time ♥':started?'Break paused':'Ready for a break'):(P.running?'Reading…':started?'Paused':'Ready to focus?');
+ $('pomoDots').innerHTML=[1,2,3,4].map(k=>`<i class="${k<P.round||(k===P.round&&brk)?'on':''}"></i>`).join('');
+ document.querySelectorAll('#pomoModes button').forEach(b=>b.classList.toggle('on',b.dataset.pm===P.mode));
+ $('pomoLongLbl').textContent=P.longLen+'m';
+ $('pomoGo').innerHTML=P.running
+  ?'<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause'
+  :`<svg class="ico" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>${started?'Resume':'Start'}`;
+ $('pomoDone').textContent=`🍅 Today: ${P.done} ${P.done===1?'pomodoro':'pomodoros'} done`;
+ const lr=document.querySelector(`#pomoLong input[value="${P.longLen}"]`);if(lr)lr.checked=true;
+ $('pomoSound').checked=P.sound;$('pomoAuto').checked=P.auto;
+ // Header button shows the countdown while the timer runs; the tab title too.
+ $('pomoBtn').classList.toggle('on',P.running);
+ $('pomoBtnT').textContent=P.running?mmss(s):'';
+ $('pomoBtn').setAttribute('aria-label',P.running?`Focus timer: ${MODE_NAME[P.mode]}, ${mmss(s)} left`:'Focus timer');
+ document.title=P.running?`${mmss(s)} · ${MODE_NAME[P.mode]} — MyDay`:'MyDay';
+}
+$('pomoBtn').onclick=()=>{renderPomo();$('pomoDlg').showModal()};
+$('pomoClose').onclick=()=>$('pomoDlg').close();
+$('pomoDlg').addEventListener('click',e=>{if(e.target===$('pomoDlg'))$('pomoDlg').close()});
+$('pomoGo').onclick=()=>P.running?pausePomo():startPomo();
+$('pomoSkip').onclick=()=>finishPhase(false);
+$('pomoReset').onclick=()=>{
+ // Reset this timer; pressing again on a fresh focus timer starts over from round 1.
+ if(!P.running&&P.left===durOf(P.mode)&&P.mode==='focus')P.round=1;
+ setPomoMode(P.mode);
+};
+$('pomoModes').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(b)setPomoMode(b.dataset.pm)});
+$('pomoLong').addEventListener('change',e=>{
+ P.longLen=+e.target.value;
+ if(P.mode==='long'&&!P.running)P.left=durOf('long'); // a long break that isn't running uses the new length
+ savePomo();renderPomo();
+});
+$('pomoSound').onchange=e=>{P.sound=e.target.checked;savePomo();if(P.sound)chime('break')};
+$('pomoAuto').onchange=e=>{P.auto=e.target.checked;savePomo()};
+$('pomoTest').onclick=()=>chime('break',true);
+if(P.running&&remaining()<=0)finishPhase(true,true); // finished while the page was closed
+renderPomo();
+setInterval(()=>{if(!P.running)return;if(remaining()<=0)finishPhase(true);else renderPomo()},500);
+
 /* ---------- Light / dark switch ---------- */
 const root=document.documentElement;
 const setThemeLabel=()=>$('themeBtn').setAttribute('aria-label',root.dataset.theme==='dark'?'Switch to light mode':'Switch to dark mode');

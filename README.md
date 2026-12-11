@@ -68,6 +68,17 @@ Drop a card on a day in the week strip to move it to that day at the same time.
 With the keyboard, focus ⠿ and press ↑ or ↓. Moving a repeating activity only moves that
 one date. Every move can be undone.
 
+### Focus timer (Pomodoro)
+
+Click the clock button at the top. Focus for 25 minutes, then take a 5-minute break; after
+4 focus rounds you get a long break (choose 15, 20, 25 or 30 minutes).
+While you focus, a cat in glasses reads and turns a page every 11 seconds; on breaks it
+closes the book. A soft chime plays when a timer ends (made in the browser with the Web
+Audio API, so there is no sound file), and the countdown shows on the clock button and in
+the browser tab title. You can pause, reset, skip, turn the sound off, or let the next timer
+start by itself. The timer is saved in the browser (localStorage), so it keeps going after
+a reload, and it counts how many pomodoros you finished today.
+
 ### Export to Google Calendar (.ics)
 
 Click the calendar-download button at the top, choose everything, the week shown or your own
