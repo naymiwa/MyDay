@@ -245,7 +245,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <div class="f"><label for="fEnd">End</label><input id="fEnd" type="time"></div>
     </div>
     <div class="f"><label>Category</label><div class="cg" id="fCat"></div></div>
-    <div class="f" id="repBox"><label>Repeat</label><div class="cg plain" id="fRep"></div>
+    <div class="f" id="repBox"><label>Repeat <small>(optional)</small></label><div class="cg plain" id="fRep"></div>
       <div class="until" id="untilBox" hidden><label for="fUntil">Until</label><input id="fUntil" type="date"><small id="repInfo"></small></div>
     </div>
     <div class="f" id="scopeBox" hidden><label>Apply changes to</label><div class="cg plain" id="fScope"></div><small id="seriesInfo"></small></div>
@@ -315,7 +315,7 @@ const body=i=>({title:i.title,date:i.date,start:i.start,end:i.end,cat:i.cat,note
 const putBack=list=>{for(const a of list.map(norm)){const k=items.findIndex(x=>x.id===a.id);if(k<0)items.push(a);else items[k]=a}};
 
 /* ---------- Repeat helpers (same rules as the Java server) ---------- */
-const REPS=[{id:'none',n:'Does not repeat'},{id:'daily',n:'Every day'},{id:'weekly',n:'Every week'},{id:'monthly',n:'Every month'}];
+const REPS=[{id:'daily',n:'Every day'},{id:'weekly',n:'Every week'},{id:'monthly',n:'Every month'}];
 const REP_TAG={daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
 const plusMonths=(s,k)=>{const d=parse(s),t=new Date(d.getFullYear(),d.getMonth()+k,1);const dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d.getDate(),dim));return ymd(t)};
 const plusYear=s=>plusMonths(s,12);
@@ -375,9 +375,13 @@ function render(){
 }
 
 $('fCat').innerHTML=CATS.map((c,k)=>`<label><input type="radio" name="cat" value="${c.id}"${k===0?' checked':''}><span style="background:${c.c}">${c.n}</span></label>`).join('');
-$('fRep').innerHTML=REPS.map((r,k)=>`<label><input type="radio" name="rep" value="${r.id}"${k===0?' checked':''}><span>${r.n}</span></label>`).join('');
+$('fRep').innerHTML=REPS.map(r=>`<label><input type="radio" name="rep" value="${r.id}"><span>${r.n}</span></label>`).join('');
 $('fScope').innerHTML=`<label><input type="radio" name="scope" value="one" checked><span>This activity only</span></label><label><input type="radio" name="scope" value="all"><span>All in this series</span></label>`;
-const repVal=()=>document.querySelector('#fRep input:checked').value;
+/* Nothing picked = does not repeat. Clicking the picked option again unpicks it. */
+const repVal=()=>document.querySelector('#fRep input:checked')?.value||'none';
+let lastRep='none';
+$('fRep').addEventListener('click',e=>{const i=e.target.closest('input');if(!i)return;
+ if(i.value===lastRep){i.checked=false;lastRep='none';updateRepeat()}else lastRep=i.value});
 
 /* Shows the "Until" date and how many activities a repeat will add. */
 function updateRepeat(){
@@ -403,7 +407,7 @@ function openForm(id){
  $('fNote').value=it?it.note:'';
  document.querySelector(`#fCat input[value="${it?it.cat:'kuliah'}"]`).checked=true;
  // Repeat is chosen when adding; a repeating activity being edited asks what to change instead.
- document.querySelector('#fRep input[value="none"]').checked=true;$('fUntil').value='';
+ document.querySelectorAll('#fRep input').forEach(i=>i.checked=false);lastRep='none';$('fUntil').value='';
  $('repBox').hidden=!!it;
  const series=it&&it.seriesId?items.filter(x=>x.seriesId===it.seriesId):[];
  $('scopeBox').hidden=!series.length;
