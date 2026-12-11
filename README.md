@@ -60,11 +60,13 @@ A monthly repeat on the 29th–31st falls on the last day of shorter months.
 
 ### Moving activities (drag and drop)
 
-Drag the ⠿ handle on a card. A bar appears with the days of the week and the 24 hours:
-drop on a day to move the activity to that day (same time), or on an hour to move it to
-that hour (same length). You can also drop on a day in the week strip, and hold over ‹ or ›
-to go to another week. On a phone, tap ⠿ and then tap a day or hour. Moving a repeating
-activity only moves that one date. Every move can be undone.
+Drag the ⠿ handle on a card up or down the list. The time slots stay where they are and the
+activities swap places: drag the 06:00 activity below the 16:30 one and it now starts at
+16:30, while the ones in between move up a slot (each activity keeps its own length).
+While dragging, every card already shows the time it will get.
+Drop a card on a day in the week strip to move it to that day at the same time.
+With the keyboard, focus ⠿ and press ↑ or ↓. Moving a repeating activity only moves that
+one date. Every move can be undone.
 
 ### Export to Google Calendar (.ics)
 
