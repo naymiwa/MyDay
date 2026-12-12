@@ -43,6 +43,7 @@ All `/api/activities` URLs need a logged-in account and only use that account's 
 | POST   | `/api/auth/login`                      | Log in `{email, password}`                     |
 | POST   | `/api/auth/logout`                     | Log out                                        |
 | GET    | `/api/auth/me`                         | The logged-in account (401 if logged out)      |
+| PUT    | `/api/auth/me/avatar`                  | Change the profile picture `{avatar}`: `bunny`, `bear`, `squirrel`, `cat`, `chef`, `bow` or `""` (initial letter) |
 | GET    | `/api/activities`                      | List all activities                            |
 | GET    | `/api/activities?date=2026-12-10`      | Activities on one day                          |
 | POST   | `/api/activities`                      | Add an activity (or a repeating series)        |

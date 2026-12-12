@@ -23,6 +23,10 @@ public class Account {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
+    /** Chosen profile picture (bunny, bear, squirrel, cat, chef, bow), or null for the initial letter. */
+    @Column(length = 20)
+    private String avatar;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -40,4 +44,6 @@ public class Account {
     public String getName() { return name; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 }

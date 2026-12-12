@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   POST /api/auth/login      {"email", "password"}          log in
  *   POST /api/auth/logout                                    log out (see SecurityConfig)
  *   GET  /api/auth/me                                        the logged-in account, or 401
+ *   PUT  /api/auth/me/avatar  {"avatar": "bunny"}            change the profile picture ("" = initial letter)
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -50,10 +52,14 @@ public class AuthController {
             @NotBlank(message = "Please enter your password.") String password) {
     }
 
-    public record Me(String name, String email) {
+    public record Me(String name, String email, String avatar) {
         static Me of(Account a) {
-            return new Me(a.getName(), a.getEmail());
+            return new Me(a.getName(), a.getEmail(), a.getAvatar() == null ? "" : a.getAvatar());
         }
+    }
+
+    public record AvatarChoice(
+            @Pattern(regexp = "|bunny|bear|squirrel|cat|chef|bow", message = "Unknown profile picture.") String avatar) {
     }
 
     /** After 8 wrong passwords for one email, wait 15 minutes (slows down password guessing). */
@@ -116,6 +122,13 @@ public class AuthController {
     @GetMapping("/me")
     public Me me() {
         return Me.of(current.get());
+    }
+
+    @PutMapping("/me/avatar")
+    public Me avatar(@Valid @RequestBody AvatarChoice body) {
+        Account account = current.get();
+        account.setAvatar(body.avatar() == null || body.avatar().isEmpty() ? null : body.avatar());
+        return Me.of(accounts.save(account));
     }
 
     /** Saves the login in the session (and gives it a new id, so an old session id can't be reused). */
