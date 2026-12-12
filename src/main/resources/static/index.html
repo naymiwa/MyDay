@@ -477,7 +477,7 @@ function render(){
  const d=parse(sel),isToday=sel===todayS();
  $('dayTitle').textContent=isToday?"Today's schedule":`${HARI_L[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}`;
  const now=new Date(),h=now.getHours();
- $('greet').textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' — '+`${HARI_L[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]}`;
+ $('greet').textContent=`${HARI_L[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]}`;
  const day=items.filter(i=>i.date===sel).sort((a,b)=>a.start.localeCompare(b.start));
  const done=day.filter(i=>i.done).length,pct=day.length?Math.round(done/day.length*100):0;
  $('ringArc').setAttribute('stroke-dashoffset',150.8*(1-pct/100));$('ringTxt').textContent=pct+'%';
