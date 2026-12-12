@@ -51,6 +51,17 @@ h1 b{font-weight:800}
 .week-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:700}
 .ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 2px 0 var(--sh)}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-tabs{display:flex;gap:2px;width:max-content;margin:0 auto 12px;padding:3px;border:2px solid var(--line);border-radius:999px;background:var(--bg)}
+.cal-tabs button{border:0;background:none;border-radius:999px;min-height:32px;padding:0 18px;font-weight:700;font-size:14px}
+.cal-tabs button.on{background:var(--yel);color:#16151c;box-shadow:inset 0 0 0 2px var(--line)}
+.days.month{gap:4px 4px}
+.dow{text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding-bottom:2px}
+.days.month .day{min-height:46px;padding:5px 0 4px;border-radius:12px;gap:3px}
+.days.month .day b{font-size:15px}
+.days.month .day.out b{color:var(--mute);font-weight:500}
+.days.month .day.on b{color:#16151c}
+.dots{display:flex;gap:2px;height:6px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--line)}
 .day{border:2px solid transparent;border-radius:16px;background:none;padding:8px 0;display:grid;gap:2px;justify-items:center;min-height:64px}
 .day small{font-size:13px;color:var(--mute)}.day b{font-size:17px}
 .day.on{background:var(--yel);border-color:var(--line);box-shadow:0 3px 0 var(--sh)}
@@ -164,8 +175,6 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 .pomo-modes button.on small{color:#16151c}
 .pomo-art{position:relative;background:var(--pink);border:2px solid var(--line);border-radius:22px;overflow:hidden;aspect-ratio:8/7;max-width:290px;margin:0 auto}
 .pomo-art svg{display:block;width:100%;height:100%}
-.pomo-bubble:empty{display:none}
-.pomo-bubble{position:absolute;top:10px;left:10px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700}
 .pomo-time{font-size:clamp(52px,12vw,68px);font-weight:800;text-align:center;line-height:1;margin:16px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .pomo-sub{text-align:center;color:var(--mute);font-weight:600;font-size:15px}
 .pomo-dots{display:flex;justify-content:center;gap:8px;margin:10px 0}
@@ -231,6 +240,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       </div>
     </section>
     <section class="box week">
+      <div class="cal-tabs" role="group" aria-label="Calendar view"><button type="button" data-cv="week">Week</button><button type="button" data-cv="month">Month</button></div>
       <div class="week-h">
         <button class="ib" id="prevW" aria-label="Previous week"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
         <span id="monthLbl"></span>
@@ -319,7 +329,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <h3>Export to calendar</h3>
     <div class="f"><label>Which activities?</label><div class="cg plain" id="expRange">
       <label><input type="radio" name="exp" value="all" checked><span>Everything</span></label>
-      <label><input type="radio" name="exp" value="week"><span>Week shown</span></label>
+      <label><input type="radio" name="exp" value="week"><span id="expShownLbl">Week shown</span></label>
       <label><input type="radio" name="exp" value="range"><span>Choose dates</span></label>
     </div>
       <div class="until" id="expDates" hidden><label for="expFrom">From</label><input id="expFrom" type="date"><label for="expTo">To</label><input id="expTo" type="date"></div>
@@ -342,7 +352,6 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <button type="button" data-pm="long">Long break<small id="pomoLongLbl">15m</small></button>
     </div>
     <div class="pomo-art">
-      <span class="pomo-bubble" id="pomoBubble"></span>
       <svg class="pomo-cat paused" id="pomoCat" viewBox="0 0 240 210" aria-hidden="true">
         <g stroke="#2a2326" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
           <g class="breath">
@@ -390,7 +399,6 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       </svg>
     </div>
     <div class="pomo-time" id="pomoTime" role="timer">25:00</div>
-    <div class="pomo-sub" id="pomoSub"></div>
     <div class="pomo-dots" id="pomoDots" aria-hidden="true"></div>
     <div class="pomo-bar"><i id="pomoBar"></i></div>
     <div class="pomo-ctl">
@@ -454,8 +462,9 @@ function repDates(start,rep,until){
 const nice=s=>{const d=parse(s);return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)} ${d.getFullYear()}`};
 
 let items=[],loaded=false;
-let sel=todayS(),weekStart=startOfWeek(parse(sel)),filter='all',hideDone=false,editId=null,undoFn=null,tt;
+let sel=todayS(),weekStart=startOfWeek(parse(sel)),monthStart=firstOfMonth(parse(sel)),calView=(()=>{try{return localStorage.getItem('myday.calView')}catch(e){}})()==='month'?'month':'week',filter='all',hideDone=false,editId=null,undoFn=null,tt;
 let drag=null,overDay=null,skipClick=false;
+function firstOfMonth(d){return new Date(d.getFullYear(),d.getMonth(),1)}
 function startOfWeek(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
 
 async function load(){
@@ -465,11 +474,27 @@ async function load(){
 }
 
 function renderWeek(){
+ document.querySelectorAll('.cal-tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.cv===calView);b.setAttribute('aria-pressed',b.dataset.cv===calView)});
+ const unit=calView==='month'?'month':'week';
+ $('prevW').setAttribute('aria-label',`Previous ${unit}`);$('nextW').setAttribute('aria-label',`Next ${unit}`);
+ $('days').classList.toggle('month',calView==='month');
+ if(calView==='month')return renderMonth();
  const days=[];for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);days.push(d)}
  const m1=days[0],m2=days[6];
  $('monthLbl').textContent=m1.getMonth()===m2.getMonth()?`${BULAN[m1.getMonth()]} ${m1.getFullYear()}`:`${BULAN[m1.getMonth()].slice(0,3)} – ${BULAN[m2.getMonth()].slice(0,3)} ${m2.getFullYear()}`;
  $('days').innerHTML=days.map(d=>{const s=ymd(d),has=items.some(i=>i.date===s);
   return `<button class="day${s===sel?' on':''}${s===todayS()?' today':''}" data-d="${s}" aria-label="${HARI_L[d.getDay()]} ${d.getDate()} ${BULAN[d.getMonth()]}"><small>${HARI[d.getDay()]}</small><b>${d.getDate()}</b><span class="dot${has?'':' no'}"></span></button>`}).join('');
+}
+/* Full month: weeks start on Monday; days of the next/previous month are greyed.
+   Each day shows up to 3 dots in the colors of its activities' categories. */
+function renderMonth(){
+ const m=monthStart.getMonth(),first=startOfWeek(monthStart),last=new Date(monthStart.getFullYear(),m+1,0);
+ $('monthLbl').textContent=`${BULAN[m]} ${monthStart.getFullYear()}`;
+ const days=[];for(let d=new Date(first);d<=last||d.getDay()!==1;d.setDate(d.getDate()+1))days.push(new Date(d));
+ const head=[1,2,3,4,5,6,0].map(k=>`<div class="dow" aria-hidden="true">${HARI[k].slice(0,2)}</div>`).join('');
+ $('days').innerHTML=head+days.map(d=>{const s=ymd(d),day=items.filter(i=>i.date===s);
+  const cats=[...new Set(day.map(i=>i.cat))].slice(0,3);
+  return `<button class="day${d.getMonth()!==m?' out':''}${s===sel?' on':''}${s===todayS()?' today':''}" data-d="${s}" aria-label="${HARI_L[d.getDay()]} ${d.getDate()} ${BULAN[d.getMonth()]}${day.length?`, ${day.length} ${day.length===1?'activity':'activities'}`:''}"><b>${d.getDate()}</b><span class="dots">${cats.map(c=>`<i style="background:${catOf(c).c}"></i>`).join('')}</span></button>`}).join('');
 }
 function render(){
  if(drag&&drag.on)return; // don't redraw the list in the middle of a drag
@@ -560,7 +585,7 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
    const added=await api('POST',API,{...body({...v,done:false}),repeat:rep,repeatUntil:rep==='none'?null:until});putBack(added);
    toast(added.length>1?`Added ${added.length} activities`:'Activity added',false);
   }
-  sel=v.date;weekStart=startOfWeek(parse(sel));$('dlg').close();render();
+  sel=v.date;weekStart=startOfWeek(parse(sel));monthStart=firstOfMonth(parse(sel));$('dlg').close();render();
  }catch(err){$('err').textContent=err.message}
  finally{btn.disabled=false}
 });
@@ -689,7 +714,8 @@ document.addEventListener('keydown',async e=>{
 });
 
 document.addEventListener('click',async e=>{if(skipClick)return;const b=e.target.closest('button');if(!b)return;
- if(b.dataset.d){sel=b.dataset.d;render()}
+ if(b.dataset.d){sel=b.dataset.d;const d=parse(sel);weekStart=startOfWeek(d);monthStart=firstOfMonth(d);render()}
+ else if(b.dataset.cv){calView=b.dataset.cv;try{localStorage.setItem('myday.calView',calView)}catch(e){}renderWeek()}
  else if(b.dataset.c){filter=b.dataset.c;render()}
  else if(b.dataset.t){const it=items.find(i=>i.id===b.dataset.t);it.done=!it.done;render();
   try{await api('PUT',`${API}/${it.id}?scope=one`,body(it))}catch(err){it.done=!it.done;render();toast(err.message,false)}}
@@ -706,18 +732,20 @@ document.addEventListener('click',async e=>{if(skipClick)return;const b=e.target
  else if('add' in b.dataset)openForm();
  else if('retry' in b.dataset)load();
 });
-const goToday=()=>{sel=todayS();weekStart=startOfWeek(new Date());render();window.scrollTo({top:0,behavior:'smooth'})};
+const goToday=()=>{sel=todayS();weekStart=startOfWeek(new Date());monthStart=firstOfMonth(new Date());render();window.scrollTo({top:0,behavior:'smooth'})};
 $('todayBtn').onclick=goToday;$('nToday').onclick=goToday;$('nHome').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('fab').onclick=()=>openForm();$('nAdd').onclick=()=>openForm();
 $('nSearch').onclick=()=>{$('q').focus();$('q').scrollIntoView({block:'center',behavior:'smooth'})};
 $('nDone').onclick=()=>{hideDone=!hideDone;$('nDone').classList.toggle('on',hideDone);toast(hideDone?'Completed activities hidden':'Showing all activities',false);render()};
-$('prevW').onclick=()=>{weekStart.setDate(weekStart.getDate()-7);renderWeek()};
-$('nextW').onclick=()=>{weekStart.setDate(weekStart.getDate()+7);renderWeek()};
+const shiftCal=n=>{if(calView==='month')monthStart=new Date(monthStart.getFullYear(),monthStart.getMonth()+n,1);else weekStart.setDate(weekStart.getDate()+7*n);renderWeek()};
+$('prevW').onclick=()=>shiftCal(-1);
+$('nextW').onclick=()=>shiftCal(1);
 
 /* ---------- Export to .ics (Google Calendar, Outlook, Apple Calendar) ---------- */
 const expVal=()=>document.querySelector('#expRange input:checked').value;
 function expRange(){
  const v=expVal();
+ if(v==='week'&&calView==='month')return{from:ymd(monthStart),to:ymd(new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0))};
  if(v==='week'){const e=new Date(weekStart);e.setDate(e.getDate()+6);return{from:ymd(weekStart),to:ymd(e)}}
  if(v==='range')return{from:$('expFrom').value,to:$('expTo').value};
  return{};
@@ -730,6 +758,7 @@ function updateExport(){
 }
 ['expRange','expFrom','expTo'].forEach(id=>$(id).addEventListener('change',updateExport));
 $('exportBtn').onclick=()=>{
+ $('expShownLbl').textContent=calView==='month'?'Month shown':'Week shown';
  if(!$('expFrom').value){$('expFrom').value=todayS();$('expTo').value=plusMonths(todayS(),1)}
  updateExport();$('expDlg').showModal();
 };
@@ -805,11 +834,9 @@ function renderPomo(){
  newDay();
  const s=remaining(),total=durOf(P.mode),brk=P.mode!=='focus',started=P.running||s<total;
  $('pomoTime').textContent=mmss(s);
- $('pomoSub').textContent=P.mode==='focus'?`Round ${P.round} of 4`:P.mode==='long'?'Long break · you earned it':`Short break after round ${P.round}`;
  $('pomoBar').style.width=(100*(1-s/total)).toFixed(2)+'%';
  $('pomoBox').classList.toggle('brk',brk);
  const cat=$('pomoCat');cat.classList.toggle('brk',brk);cat.classList.toggle('paused',!P.running);
- $('pomoBubble').textContent=brk?(P.running?'':started?'Break paused':''):(P.running?'':started?'Paused':'');
  $('pomoDots').innerHTML=[1,2,3,4].map(k=>`<i class="${k<P.round||(k===P.round&&brk)?'on':''}"></i>`).join('');
  document.querySelectorAll('#pomoModes button').forEach(b=>b.classList.toggle('on',b.dataset.pm===P.mode));
  $('pomoLongLbl').textContent=P.longLen+'m';

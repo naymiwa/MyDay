@@ -58,6 +58,14 @@ The server saves one activity per date, all with the same `seriesId`, so each on
 marked done on its own and the whole series can be edited or deleted together.
 A monthly repeat on the 29th–31st falls on the last day of shorter months.
 
+### Week or month calendar
+
+Use the **Week / Month** switch above the calendar. Month shows the whole month (weeks start
+on Monday, days of other months are greyed) with up to 3 dots per day in the colors of that
+day's categories. The arrows move by a week or a month, clicking a day opens its schedule,
+and you can drop a dragged activity on any day. The choice is remembered in the browser.
+On a phone, the Today button lives in the bottom menu.
+
 ### Moving activities (drag and drop)
 
 Drag the ⠿ handle on a card up or down the list. The time slots stay where they are and the
