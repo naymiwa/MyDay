@@ -1,0 +1,17 @@
+# Render Blueprint: in Render choose New > Blueprint and pick this repository.
+# Render asks for the three database values below (copy them from Neon).
+services:
+  - type: web
+    name: myday
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: JDBC_DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"

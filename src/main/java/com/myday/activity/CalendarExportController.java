@@ -1,5 +1,6 @@
 package com.myday.activity;
 
+import com.myday.account.CurrentAccount;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -20,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Exports activities as an iCalendar (.ics) file that Google Calendar, Outlook
+ * Exports your activities as an iCalendar (.ics) file that Google Calendar, Outlook
  * and Apple Calendar can import.
  *
  *   GET /api/activities/export.ics                          every activity
@@ -39,9 +40,11 @@ public class CalendarExportController {
             "kuliah", "Class", "kerja", "Work", "pribadi", "Personal", "olahraga", "Exercise", "lainnya", "Other");
 
     private final ActivityRepository repository;
+    private final CurrentAccount current;
 
-    public CalendarExportController(ActivityRepository repository) {
+    public CalendarExportController(ActivityRepository repository, CurrentAccount current) {
         this.repository = repository;
+        this.current = current;
     }
 
     @GetMapping("/api/activities/export.ics")
@@ -50,10 +53,9 @@ public class CalendarExportController {
         if (from != null && to != null && to.isBefore(from)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The end date must be on or after the start date.");
         }
-        List<Activity> activities = repository.findAll().stream()
-                .filter(a -> from == null || !a.getDate().isBefore(from))
-                .filter(a -> to == null || !a.getDate().isAfter(to))
-                .toList();
+        Long owner = current.id();
+        List<Activity> activities = repository.findByOwnerIdAndDateBetweenOrderByDateAscStartAsc(
+                owner, from == null ? LocalDate.of(1900, 1, 1) : from, to == null ? LocalDate.of(9999, 12, 31) : to);
 
         byte[] body = toIcs(activities).getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()

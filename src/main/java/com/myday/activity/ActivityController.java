@@ -1,8 +1,10 @@
 package com.myday.activity;
 
+import com.myday.account.CurrentAccount;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,10 +16,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * REST API used by the web page (static/index.html).
+ * REST API used by the web page (static/index.html). Needs a logged-in account,
+ * and only ever reads or changes that account's activities.
  *
- *   GET    /api/activities                   all activities
- *   GET    /api/activities?date=...          activities on one day (YYYY-MM-DD)
+ *   GET    /api/activities                   all your activities
+ *   GET    /api/activities?date=...          your activities on one day (YYYY-MM-DD)
  *   POST   /api/activities                   add (with "repeat": daily/weekly/monthly and
  *                                            "repeatUntil" it adds one copy per date, up to 1 year)
  *   POST   /api/activities/bulk              put back a list of activities (used by "Undo")
@@ -31,32 +34,35 @@ import java.util.UUID;
 public class ActivityController {
 
     private final ActivityRepository repository;
+    private final CurrentAccount current;
 
-    public ActivityController(ActivityRepository repository) {
+    public ActivityController(ActivityRepository repository, CurrentAccount current) {
         this.repository = repository;
+        this.current = current;
     }
 
     @GetMapping
     public List<Activity> list(@RequestParam(required = false) LocalDate date) {
-        List<Activity> all = repository.findAll();
-        if (date == null) {
-            return all;
-        }
-        return all.stream().filter(a -> a.getDate().equals(date)).toList();
+        Long owner = current.id();
+        return date == null
+                ? repository.findByOwnerIdOrderByDateAscStartAsc(owner)
+                : repository.findByOwnerIdAndDateOrderByStartAsc(owner, date);
     }
 
     @GetMapping("/{id}")
     public Activity get(@PathVariable Long id) {
-        return find(id);
+        return find(id, current.id());
     }
 
     /** Returns every activity that was created: one, or one per date for a repeat. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public List<Activity> create(@Valid @RequestBody Activity activity) {
         checkTimes(activity);
         activity.setId(null);
         activity.setDone(false);
+        activity.setOwnerId(current.id());
 
         if ("none".equals(activity.getRepeat())) {
             activity.setSeriesId(null);
@@ -94,16 +100,19 @@ public class ActivityController {
     /** Saves a list of activities again, keeping their series, repeat and done state (for "Undo"). */
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public List<Activity> restore(@RequestBody List<@Valid Activity> activities) {
         if (activities.size() > 400) {
             throw badRequest("Too many activities at once.");
         }
+        Long owner = current.id();
         for (Activity a : activities) {
             if (a.getTitle() == null || a.getTitle().isBlank() || a.getDate() == null || a.getStart() == null) {
                 throw badRequest("Some activities are missing a name, date or start time.");
             }
             checkTimes(a);
             a.setId(null);
+            a.setOwnerId(owner);
         }
         return repository.saveAll(activities);
     }
@@ -115,23 +124,26 @@ public class ActivityController {
      * Returns every activity that changed.
      */
     @PutMapping("/{id}")
+    @Transactional
     public List<Activity> update(@PathVariable Long id,
                                  @RequestParam(defaultValue = "one") String scope,
                                  @Valid @RequestBody Activity changes) {
-        Activity current = find(id);
+        Long owner = current.id();
+        Activity existing = find(id, owner);
         checkTimes(changes);
 
-        // The repeat and series cannot be changed by editing.
+        // The owner, repeat and series cannot be changed by editing.
         changes.setId(id);
-        changes.setRepeat(current.getRepeat());
-        changes.setSeriesId(current.getSeriesId());
+        changes.setOwnerId(owner);
+        changes.setRepeat(existing.getRepeat());
+        changes.setSeriesId(existing.getSeriesId());
 
-        if (!"all".equals(scope) || current.getSeriesId() == null) {
+        if (!"all".equals(scope) || existing.getSeriesId() == null) {
             return List.of(repository.save(changes));
         }
 
         List<Activity> changed = new ArrayList<>();
-        for (Activity a : repository.findBySeriesId(current.getSeriesId())) {
+        for (Activity a : repository.findByOwnerIdAndSeriesId(owner, existing.getSeriesId())) {
             if (a.getId().equals(id)) {
                 continue;
             }
@@ -145,12 +157,14 @@ public class ActivityController {
     /** scope=one deletes this activity; scope=all deletes its whole series. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     public void delete(@PathVariable Long id, @RequestParam(defaultValue = "one") String scope) {
-        Activity current = find(id);
-        if ("all".equals(scope) && current.getSeriesId() != null) {
-            repository.deleteAll(repository.findBySeriesId(current.getSeriesId()));
+        Long owner = current.id();
+        Activity existing = find(id, owner);
+        if ("all".equals(scope) && existing.getSeriesId() != null) {
+            repository.deleteAll(repository.findByOwnerIdAndSeriesId(owner, existing.getSeriesId()));
         } else {
-            repository.deleteById(id);
+            repository.delete(existing);
         }
     }
 
@@ -167,8 +181,9 @@ public class ActivityController {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", String.valueOf(e.getReason())));
     }
 
-    private Activity find(Long id) {
-        return repository.findById(id).orElseThrow(
+    /** Your activity with this id; another account's activity is "not found" too. */
+    private Activity find(Long id, Long owner) {
+        return repository.findByIdAndOwnerId(id, owner).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Activity not found."));
     }
 

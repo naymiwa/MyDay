@@ -1,30 +1,48 @@
 # MyDay
 
 A daily schedule tracker: add, edit, complete and delete activities.
-Built with **Java 21 + Spring Boot 3** (backend) and plain HTML/CSS/JavaScript (frontend).
+Built with **Java 21 + Spring Boot 3** (backend), **PostgreSQL** (database) and plain
+HTML/CSS/JavaScript (frontend). Everyone signs up with their own account and only sees
+their own schedule.
+
+To put MyDay online (Render + Neon), follow **[DEPLOY.md](DEPLOY.md)**.
 
 ## Project structure
 
 ```
 MyDay/
 ├── pom.xml                                  Maven project file (dependencies)
+├── Dockerfile                               How Render builds and runs the app
+├── render.yaml                              Render Blueprint (one-click setup)
 └── src/main/
     ├── java/com/myday/
     │   ├── MyDayApplication.java            Starts the app
+    │   ├── account/
+    │   │   ├── Account.java                 An account (email, name, password hash)
+    │   │   ├── AccountRepository.java       Accounts table
+    │   │   ├── AuthController.java          Sign up / log in / log out  /api/auth
+    │   │   ├── CurrentAccount.java          Who is logged in for this request
+    │   │   └── SecurityConfig.java          Which URLs need a login, passwords (BCrypt)
     │   └── activity/
-    │       ├── Activity.java                Data model + input checks
-    │       ├── ActivityRepository.java      Storage (in memory for now)
+    │       ├── Activity.java                An activity (database table "activities")
+    │       ├── ActivityRepository.java      Database queries (Spring Data JPA)
     │       ├── ActivityController.java      REST API  /api/activities
-    │       └── SampleData.java              5 sample activities on start
+    │       └── CalendarExportController.java  .ics export
     └── resources/
-        ├── application.properties           Settings (port, database later)
+        ├── application.properties           Settings (port, database, logins)
         └── static/index.html                The web page
 ```
 
 ## API
 
+All `/api/activities` URLs need a logged-in account and only use that account's activities.
+
 | Method | URL                                    | What it does                                   |
 |--------|----------------------------------------|------------------------------------------------|
+| POST   | `/api/auth/register`                   | Create an account `{name, email, password}` and log in |
+| POST   | `/api/auth/login`                      | Log in `{email, password}`                     |
+| POST   | `/api/auth/logout`                     | Log out                                        |
+| GET    | `/api/auth/me`                         | The logged-in account (401 if logged out)      |
 | GET    | `/api/activities`                      | List all activities                            |
 | GET    | `/api/activities?date=2026-12-10`      | Activities on one day                          |
 | POST   | `/api/activities`                      | Add an activity (or a repeating series)        |
@@ -118,10 +136,9 @@ macOS / Linux:
 
 The first run downloads Maven and the libraries automatically (needs internet).
 
-Then open http://localhost:8080
+Then open http://localhost:8080 and sign up.
 
-## Note
-
-Data is stored in memory, so it resets when the server stops.
-Next step: connect a database (MySQL/PostgreSQL) with Spring Data JPA —
-see the comments in `Activity.java`, `ActivityRepository.java` and `application.properties`.
+On your laptop no database needs to be installed: MyDay keeps a small H2 database file in
+the `data` folder (ignored by git). Online it uses PostgreSQL; the connection is set with the
+environment variables `JDBC_DATABASE_URL`, `DB_USERNAME` and `DB_PASSWORD` (see DEPLOY.md).
+Tables are created automatically on start.

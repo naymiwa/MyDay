@@ -1,6 +1,8 @@
 package com.myday.activity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -9,52 +11,70 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * One activity in the schedule.
+ * One activity in the schedule, saved in the "activities" table.
  *
  * A repeating activity (daily, weekly or monthly) is stored as one Activity per date.
  * All copies share the same "seriesId", so they can be edited or deleted together.
+ * Every activity belongs to one account ("ownerId"); people only see their own.
  *
- * Database step (later): add @Entity on this class,
- * @Id @GeneratedValue(strategy = GenerationType.IDENTITY) on "id",
- * and @Transient on "repeatUntil" (it is only used when creating).
- * Rename the columns "start"/"end" with @Column(name = "start_time") / @Column(name = "end_time"),
- * because END is a reserved word in SQL.
+ * Some columns get other names because DATE, END and REPEAT are SQL words.
  */
+@Entity
+@Table(name = "activities", indexes = {
+        @Index(name = "idx_activities_owner_date", columnList = "owner_id, activity_date"),
+        @Index(name = "idx_activities_series", columnList = "series_id")
+})
 public class Activity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** The account this activity belongs to (never sent to the page). */
+    @JsonIgnore
+    @Column(name = "owner_id", nullable = false)
+    private Long ownerId;
 
     @NotBlank(message = "Please enter an activity name.")
     @Size(max = 80, message = "Activity name is too long (max 80 characters).")
+    @Column(nullable = false, length = 80)
     private String title;
 
     @NotNull(message = "Date is required.")
+    @Column(name = "activity_date", nullable = false)
     private LocalDate date;
 
     @NotBlank(message = "Start time is required.")
     @Pattern(regexp = "^([01]\\d|2[0-3]):[0-5]\\d$", message = "Start time must look like 08:30.")
+    @Column(name = "start_time", nullable = false, length = 5)
     private String start;
 
     @Pattern(regexp = "^$|^([01]\\d|2[0-3]):[0-5]\\d$", message = "End time must look like 09:30.")
+    @Column(name = "end_time", nullable = false, length = 5)
     private String end = "";
 
     /** kuliah, kerja, pribadi, olahraga or lainnya (shown as Class, Work, Personal, Exercise, Other). */
     @Pattern(regexp = "kuliah|kerja|pribadi|olahraga|lainnya", message = "Unknown category.")
+    @Column(nullable = false, length = 20)
     private String cat = "lainnya";
 
     @Size(max = 200, message = "Notes are too long (max 200 characters).")
+    @Column(nullable = false, length = 200)
     private String note = "";
 
     private boolean done;
 
     /** none, daily, weekly or monthly. */
     @Pattern(regexp = "none|daily|weekly|monthly", message = "Repeat must be none, daily, weekly or monthly.")
+    @Column(name = "repeat_rule", nullable = false, length = 10)
     private String repeat = "none";
 
     /** Shared by every copy of a repeating activity; null for a one-off activity. */
+    @Column(name = "series_id", length = 36)
     private String seriesId;
 
     /** Last date of a repeat (only read when creating, never sent back). Up to 1 year after "date". */
+    @Transient
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private LocalDate repeatUntil;
 
@@ -76,6 +96,7 @@ public class Activity {
         Activity a = new Activity(title, newDate, start, end, cat, note, false);
         a.setRepeat(repeat);
         a.setSeriesId(seriesId);
+        a.setOwnerId(ownerId);
         return a;
     }
 
@@ -90,6 +111,9 @@ public class Activity {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title == null ? null : title.trim(); }
