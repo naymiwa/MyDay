@@ -1,0 +1,345 @@
+title,cat
+Kuliah Kalkulus,kuliah
+Kuliah Sistem Operasi,kuliah
+Kuliah Interaksi Manusia dan Komputer,kuliah
+Kuliah Rekayasa Perangkat Lunak,kuliah
+Kelas Metode Numerik,kuliah
+Praktikum Struktur Data,kuliah
+Praktikum Jaringan,kuliah
+Pretest praktikum,kuliah
+Posttest praktikum,kuliah
+Ujian tengah semester,kuliah
+Remidi UTS,kuliah
+Kuis dadakan,kuliah
+Ngerjain laporan akhir,kuliah
+Nyicil skripsi,kuliah
+Mengerjakan tugas besar RPL,kuliah
+Belajar SQL,kuliah
+Belajar algoritma,kuliah
+Belajar buat ujian lisan,kuliah
+Ngulang materi probabilitas,kuliah
+Bikin ringkasan materi,kuliah
+Tanya dosen soal nilai,kuliah
+Kelas tambahan,kuliah
+Asprak jaga praktikum,kuliah
+Nulis abstrak jurnal,kuliah
+Daftar sidang,kuliah
+Cetak skripsi,kuliah
+Ngerjain studi kasus,kuliah
+Analisis data tugas statistika,kuliah
+Presentasi jurnal,kuliah
+Diskusi paper,kuliah
+Review literatur,kuliah
+Rapat tugas besar,kuliah
+Kerja kelompok presentasi,kuliah
+Merevisi makalah,kuliah
+Ngoding praktikum,kuliah
+Debug program tugas,kuliah
+Latihan soal ujian,kuliah
+Kelas online Zoom,kuliah
+Kuliah umum dosen tamu,kuliah
+Ngerjain tugas kalkulus,kuliah
+Belajar bareng buat UTS,kuliah
+Bahas soal UAS tahun lalu,kuliah
+Tugas individu Basis Data,kuliah
+Ujian CBT,kuliah
+Kolokium,kuliah
+Pertemuan kelompok tugas akhir,kuliah
+Machine learning lecture,kuliah
+Algorithms class,kuliah
+Software engineering lecture,kuliah
+Operating systems lab,kuliah
+Data structures quiz,kuliah
+Midterm review session,kuliah
+Final exam prep,kuliah
+Cram for finals,kuliah
+Group presentation prep,kuliah
+Meet with thesis advisor,kuliah
+Literature review,kuliah
+Draft research proposal,kuliah
+Write abstract,kuliah
+Submit thesis chapter,kuliah
+Statistics problem set,kuliah
+Study probability,kuliah
+Revise for quiz,kuliah
+Coding assignment due,kuliah
+Lab report due,kuliah
+Tutorial session,kuliah
+Peer review assignment,kuliah
+Class discussion,kuliah
+Read chapter 4,kuliah
+Prepare for viva,kuliah
+Review past papers,kuliah
+Make flashcards for exam,kuliah
+Seminar course presentation,kuliah
+Complete problem set,kuliah
+Research methods class,kuliah
+Rapat mingguan tim,kerja
+Kick-off proyek,kerja
+Rapat dengan investor,kerja
+Presentasi laporan bulanan,kerja
+Bikin invoice,kerja
+Kirim penawaran harga,kerja
+Cek stok barang gudang,kerja
+Jaga counter toko,kerja
+Shift pagi di restoran,kerja
+Layani pelanggan,kerja
+Rekap penjualan harian,kerja
+Revisi website klien,kerja
+Kerjain project web freelance,kerja
+Maintenance server,kerja
+Update dependency aplikasi,kerja
+Merge pull request,kerja
+Hotfix bug,kerja
+Bikin dokumentasi proyek,kerja
+Ngajar les privat,kerja
+Ikut job fair,kerja
+Follow up lamaran magang,kerja
+Tes online rekrutmen,kerja
+Interview user,kerja
+Laporan magang mingguan,kerja
+Presentasi hasil magang,kerja
+Rapat divisi marketing,kerja
+Brainstorm campaign,kerja
+Bikin konten untuk klien,kerja
+Meeting jam 10 dengan tim desain,kerja
+Update spreadsheet anggaran kantor,kerja
+Review kontrak kerja,kerja
+Absen kantor,kerja
+Kunjungan ke lokasi proyek,kerja
+Tanda tangan kontrak kerja,kerja
+Telepon calon pelanggan,kerja
+Cek performa website kantor,kerja
+Weekly team sync,kerja
+Project status meeting,kerja
+Prepare client proposal,kerja
+Send quote to customer,kerja
+Review analytics dashboard,kerja
+Inventory check at the store,kerja
+Close shift at restaurant,kerja
+Customer support tickets,kerja
+Write release notes,kerja
+Merge pull requests,kerja
+Update API documentation,kerja
+Security patch rollout,kerja
+Database migration at work,kerja
+Interview candidates,kerja
+Job fair,kerja
+Follow up on application,kerja
+Online assessment for the job,kerja
+Recruiter call,kerja
+Negotiate salary offer,kerja
+Sign employment contract,kerja
+Work from home day,kerja
+Business trip prep,kerja
+Office all hands,kerja
+Team brainstorming,kerja
+Design review with the team,kerja
+QA testing session,kerja
+Onboard new teammate,kerja
+Budget meeting,kerja
+Sales call,kerja
+Beli beras dan telur,pribadi
+Belanja di minimarket,pribadi
+Ke supermarket,pribadi
+Nyapu dan ngepel,pribadi
+Rapihin lemari,pribadi
+Cuci sepatu,pribadi
+Ganti seprai,pribadi
+Buang sampah,pribadi
+Masak nasi goreng,pribadi
+Belanja online,pribadi
+Bayar cicilan,pribadi
+Bayar pajak motor,pribadi
+Top up e-wallet,pribadi
+Transfer uang ke orang tua,pribadi
+Cek saldo dan tabungan,pribadi
+Isi pulsa,pribadi
+Beli token listrik,pribadi
+Ambil uang di ATM,pribadi
+Antar ibu ke pasar,pribadi
+Jemput adik,pribadi
+Kumpul keluarga besar,pribadi
+Silaturahmi lebaran,pribadi
+Ziarah,pribadi
+Sholat Jumat,pribadi
+Ngaji,pribadi
+Ibadah di gereja,pribadi
+Doa bersama,pribadi
+Medical check up,pribadi
+Vaksin,pribadi
+Beli vitamin,pribadi
+Pijat,pribadi
+Creambath,pribadi
+Manicure pedicure,pribadi
+Facial,pribadi
+Tidur lebih awal,pribadi
+Atur jadwal minggu depan,pribadi
+Rapihin meja belajar,pribadi
+Kencan malam minggu,pribadi
+Makan malam sama sahabat,pribadi
+Curhat sama teman,pribadi
+Telepon kakak,pribadi
+Bawa kucing ke dokter hewan,pribadi
+Beli makanan kucing,pribadi
+Buy rice and eggs,pribadi
+Quick grocery stop,pribadi
+Online shopping,pribadi
+Sweep and mop the floor,pribadi
+Organize the closet,pribadi
+Change the bed sheets,pribadi
+Wash the sneakers,pribadi
+Pay credit card bill,pribadi
+Top up my e-wallet,pribadi
+Send money to parents,pribadi
+Withdraw cash,pribadi
+Check my savings,pribadi
+Pick up my sister,pribadi
+Family gathering,pribadi
+Visit grandparents,pribadi
+Attend church service,pribadi
+Pray with family,pribadi
+Get vaccinated,pribadi
+Buy vitamins,pribadi
+Massage appointment,pribadi
+Facial treatment,pribadi
+Early night,pribadi
+Plan next week,pribadi
+Tidy my desk,pribadi
+Catch up with a best friend,pribadi
+Call my brother,pribadi
+Cook pasta for lunch,pribadi
+Wash dishes,pribadi
+Feed the cat,pribadi
+Vet visit for my cat,pribadi
+Buy cat food,pribadi
+Lari sore keliling komplek,olahraga
+Jalan pagi,olahraga
+Jalan santai di taman,olahraga
+Gowes sore,olahraga
+Renang di kolam,olahraga
+Main futsal malam,olahraga
+Mini soccer,olahraga
+Tanding badminton,olahraga
+Fitness center,olahraga
+Latihan perut,olahraga
+Angkat besi,olahraga
+Plank 3 menit,olahraga
+Lompat tali,olahraga
+Latihan boxing,olahraga
+Muay Thai,olahraga
+Latihan panahan,olahraga
+Berenang sore,olahraga
+Main pingpong,olahraga
+Main basket di lapangan,olahraga
+Olahraga bareng teman,olahraga
+Kelas zumba,olahraga
+Kelas yoga pagi,olahraga
+Lari interval,olahraga
+Lari 10 km,olahraga
+Latihan renang,olahraga
+Squash,olahraga
+Panjat tebing,olahraga
+Afternoon run,olahraga
+Jog around the park,olahraga
+Gym chest day,olahraga
+Back and biceps workout,olahraga
+Squats and deadlifts,olahraga
+Weight training,olahraga
+Strength session,olahraga
+Circuit training,olahraga
+CrossFit class,olahraga
+Pickup basketball,olahraga
+Football practice,olahraga
+Swim practice,olahraga
+Cycle to the beach,olahraga
+Stretch and mobility,olahraga
+Pre-run warm up,olahraga
+Jump rope,olahraga
+Plank challenge,olahraga
+Yoga flow,olahraga
+Zumba class,olahraga
+Martial arts training,olahraga
+Table tennis,olahraga
+Morning walk,olahraga
+Brisk walk,olahraga
+Half marathon training,olahraga
+Interval running,olahraga
+Badminton doubles,olahraga
+Skate session,olahraga
+Main PS5,lainnya
+Main Valorant,lainnya
+Push rank game,lainnya
+Streaming game bareng teman,lainnya
+Baca manga,lainnya
+Baca buku sebelum tidur,lainnya
+Nulis cerpen,lainnya
+Belajar menggambar digital,lainnya
+Latihan ukulele,lainnya
+Belajar bahasa Korea,lainnya
+Duolingo,lainnya
+Hunting kuliner,lainnya
+Cobain kafe baru,lainnya
+Wisata ke Puncak,lainnya
+Healing ke pantai,lainnya
+Liburan keluarga,lainnya
+Staycation,lainnya
+Beli oleh-oleh,lainnya
+Ke bioskop sama teman,lainnya
+Festival musik,lainnya
+Pameran seni,lainnya
+Ke museum,lainnya
+Edit foto,lainnya
+Bikin video TikTok,lainnya
+Bikin podcast,lainnya
+Ngonten YouTube,lainnya
+Desain poster untuk acara,lainnya
+Rapat panitia dies natalis,lainnya
+Kepanitiaan acara kampus,lainnya
+Latihan paduan suara,lainnya
+Latihan teater,lainnya
+Latihan band,lainnya
+Kegiatan UKM,lainnya
+Rapat organisasi,lainnya
+Open recruitment organisasi,lainnya
+Bakti sosial,lainnya
+Penggalangan dana,lainnya
+Donor darah,lainnya
+Kopdar komunitas,lainnya
+Hackathon,lainnya
+Lomba UI UX,lainnya
+Lomba karya tulis,lainnya
+Ikut webinar,lainnya
+Meetup developer,lainnya
+Play PS5,lainnya
+Stream games with friends,lainnya
+Read manga,lainnya
+Read before bed,lainnya
+Write a short story,lainnya
+Learn digital drawing,lainnya
+Ukulele practice,lainnya
+Learn Korean,lainnya
+Try a new cafe,lainnya
+Food hunting,lainnya
+Family vacation,lainnya
+Buy souvenirs,lainnya
+Music festival,lainnya
+Art exhibition,lainnya
+Take photos at sunset,lainnya
+Edit photos,lainnya
+Make a TikTok video,lainnya
+Record a podcast,lainnya
+Design an event poster,lainnya
+Event committee meeting,lainnya
+Choir rehearsal,lainnya
+Theater rehearsal,lainnya
+Band practice,lainnya
+Club meeting,lainnya
+Charity event,lainnya
+Fundraising,lainnya
+Blood donation,lainnya
+Design competition,lainnya
+Essay competition,lainnya
+Online workshop,lainnya
+Road trip,lainnya
+Roadtrip playlist,lainnya
