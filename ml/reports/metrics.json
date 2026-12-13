@@ -1,0 +1,37 @@
+{
+ "train_titles": 974,
+ "holdout_titles": 75,
+ "chosen": {
+  "model": "naive_bayes",
+  "features": "words + pairs + char pieces",
+  "alpha": 0.1
+ },
+ "cv_accuracy": 0.8165530002643407,
+ "cv_macro_f1": 0.8137226694898885,
+ "holdout": {
+  "Keyword rules (baseline)": {
+   "accuracy": 0.6666666666666666,
+   "macro_f1": 0.6896743238358145
+  },
+  "TF-IDF + Logistic Regression": {
+   "accuracy": 0.9333333333333333,
+   "macro_f1": 0.9333333333333332
+  },
+  "Naive Bayes (shipped design)": {
+   "accuracy": 0.9066666666666666,
+   "macro_f1": 0.9065776789024842
+  }
+ },
+ "calibration": {
+  "temperature": 10.19220615112435,
+  "ece_raw": 0.16538924552971143,
+  "ece_cal": 0.03013373275689095,
+  "nll_raw": 2.8113876555742587,
+  "nll_cal": 0.5234533694997087
+ },
+ "threshold": 0.6,
+ "holdout_suggestion": {
+  "coverage": 0.8133333333333334,
+  "accuracy_when_shown": 0.9672131147540983
+ }
+}

@@ -23,6 +23,11 @@ MyDay/
     │   │   ├── AuthController.java          Sign up / log in / log out  /api/auth
     │   │   ├── CurrentAccount.java          Who is logged in for this request
     │   │   └── SecurityConfig.java          Which URLs need a login, passwords (BCrypt)
+    │   ├── ml/
+    │   │   ├── CategoryModel.java           The category guesser (reads ml/category-model.json)
+    │   │   ├── CategoryService.java         Guesses with the shared model + a person's own corrections
+    │   │   ├── CategoryController.java      REST API  /api/categorize
+    │   │   └── CategoryFeedback*.java       A person's corrections (database table "category_feedback")
     │   └── activity/
     │       ├── Activity.java                An activity (database table "activities")
     │       ├── ActivityRepository.java      Database queries (Spring Data JPA)
@@ -30,7 +35,9 @@ MyDay/
     │       └── CalendarExportController.java  .ics export
     └── resources/
         ├── application.properties           Settings (port, database, logins)
+        ├── ml/category-model.json           The trained model (made by ml/train.py)
         └── static/index.html                The web page
+ml/                                          Python: data, training and evaluation of the model (see ml/README.md)
 ```
 
 ## API
@@ -52,6 +59,8 @@ All `/api/activities` URLs need a logged-in account and only use that account's 
 | PUT    | `/api/activities/{id}?scope=all`       | Edit every activity in the same series         |
 | DELETE | `/api/activities/{id}?scope=one`       | Delete one activity                            |
 | DELETE | `/api/activities/{id}?scope=all`       | Delete every activity in the same series       |
+| POST   | `/api/categorize`                      | Guess the category of a title `{title}` → `{cat, confidence, suggest, scores}` |
+| POST   | `/api/categorize/feedback`             | Teach the guesser `{title, cat}` (only for your own account) |
 | GET    | `/api/activities/export.ics`           | Download every activity as an `.ics` calendar file |
 | GET    | `/api/activities/export.ics?from=2026-12-01&to=2026-12-31` | Download only activities between two dates |
 
@@ -113,6 +122,28 @@ dates, then **Download .ics**. In Google Calendar open ⚙ Settings → **Import
 choose `myday.ics` and click **Import**. Times are exported without a time zone, so Google
 Calendar uses your calendar's own time zone (08:00 stays 08:00). An activity without an end
 time becomes a 1-hour event.
+
+### Smart category suggestion (machine learning)
+
+Type an activity name and MyDay picks the category for you, with how sure it is
+("Class · 87%"). If you choose another category, it learns, and the next guess for
+similar titles gets better, for you only. When it is not sure enough (under 60%) it stays quiet.
+
+It is a Naive Bayes text classifier trained on 974 synthetic labelled titles in Indonesian and
+English. Cross-validated accuracy is 81.7%, against 56.8% for a keyword-rule baseline, and the
+percentage shown is calibrated. The server runs it in plain Java from a 200 KB JSON file, so it
+needs no extra libraries and no Python. Data, training code, results, limits and an honest note
+about which numbers not to quote are in **[ml/README.md](ml/README.md)**.
+
+## Tests
+
+```
+./mvnw test
+```
+
+`CategoryModelTest` checks that the Java classifier gives the same probabilities as the Python
+one; `CategoryApiTest` checks the endpoints, login and that one person's corrections never change
+another person's suggestions.
 
 ## Run it
 

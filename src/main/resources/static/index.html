@@ -118,6 +118,11 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
 .cg input:focus-visible+span{outline:3px solid var(--lav2)}
 .cg.plain span{background:var(--card);color:var(--ink)}
 .cg.plain input:checked+span{background:var(--yel);color:#16151c}
+.sug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.sug .pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:2px solid var(--line);border-radius:999px;font-weight:700;font-size:14px;color:#16151c}
+.sug .pill .ico{width:16px;height:16px}
+.sug small{flex:1 1 200px}
+.sug button{min-height:36px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--yel);color:#16151c;font-weight:700;font-size:14px}
 .until{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
 .until input{width:auto;flex:0 1 190px}
 .f small,.dinfo{color:var(--mute);font-size:14px}
@@ -340,7 +345,7 @@ body.checking main,body.checking .auth,body.checking .nav,body.checking .fab{vis
       <div class="f"><label for="fStart">Start</label><input id="fStart" type="time"></div>
       <div class="f"><label for="fEnd">End</label><input id="fEnd" type="time"></div>
     </div>
-    <div class="f"><label>Category</label><div class="cg" id="fCat"></div></div>
+    <div class="f"><label>Category</label><div class="cg" id="fCat"></div><div class="sug" id="sug" role="status" hidden></div></div>
     <div class="f" id="repBox"><label>Repeat <small>(optional)</small></label><div class="cg plain" id="fRep"></div>
       <div class="until" id="untilBox" hidden><label for="fUntil">Until</label><input id="fUntil" type="date"><small id="repInfo"></small></div>
     </div>
@@ -601,7 +606,47 @@ $('fRep').addEventListener('change',updateRepeat);
 $('fDate').addEventListener('change',updateRepeat);
 $('fUntil').addEventListener('change',updateRepeat);
 
+/* ---------- Smart category suggestion (Naive Bayes model on the server, see ml/) ---------- */
+let catTouched=false,sugRes=null,sugTimer=0,sugSeq=0;
+const SPARK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg>';
+const pctOf=p=>p>=.995?'99%+':p<.01?'<1%':Math.round(p*100)+'%'; // never claim 100% or 0%
+const pickCat=id=>{const r=document.querySelector(`#fCat input[value="${catOf(id).id}"]`);if(r)r.checked=true};
+function hideSug(){sugRes=null;$('sug').hidden=true;$('sug').innerHTML=''}
+function showSug(){
+ const r=sugRes;if(!r)return;
+ const c=catOf(r.cat),chosen=document.querySelector('#fCat input:checked').value;
+ const others=r.scores.filter(s=>s.cat!==r.cat&&s.p>=.05).slice(0,2).map(s=>`${catOf(s.cat).n} ${pctOf(s.p)}`).join(' · ');
+ const next=others?` (also: ${others})`:'';
+ let msg,btn='';
+ if(!catTouched)msg=`Picked from the name${next}. Wrong? Pick another category and I will learn.`;
+ else if(chosen===r.cat)msg='Matches your choice.';
+ else{msg=`Suggestion from the name${next}.`;btn='<button type="button" data-sug>Use it</button>'}
+ $('sug').innerHTML=`<span class="pill" style="background:${c.c}">${SPARK}${c.n} · ${pctOf(r.confidence)}</span><small>${msg}</small>${btn}`;
+ $('sug').hidden=false;
+}
+function onTitle(){
+ clearTimeout(sugTimer);
+ if(editId)return;
+ const t=$('fTitle').value.trim();
+ if(t.length<3){sugSeq++;hideSug();return}
+ sugTimer=setTimeout(async()=>{
+  const seq=++sugSeq;
+  try{
+   const r=await api('POST','/api/categorize',{title:t});
+   if(seq!==sugSeq||!$('dlg').open)return;
+   if(!r.suggest){hideSug();return}
+   sugRes=r;
+   if(!catTouched)pickCat(r.cat);
+   showSug();
+  }catch(e){if(seq===sugSeq)hideSug()} // a missing suggestion must never get in the way of saving
+ },350);
+}
+$('fTitle').addEventListener('input',onTitle);
+$('fCat').addEventListener('change',()=>{catTouched=true;showSug()}); // only a person's click fires this, not the script
+$('sug').addEventListener('click',e=>{if(e.target.closest('[data-sug]')&&sugRes){catTouched=true;pickCat(sugRes.cat);showSug()}});
+
 function openForm(id){
+ clearTimeout(sugTimer);sugSeq++;catTouched=false;hideSug();
  editId=id||null;const it=items.find(i=>i.id===id);
  $('dlgT').textContent=it?'Edit activity':'Add activity';$('err').textContent='';
  $('fTitle').value=it?it.title:'';$('fDate').value=it?it.date:sel;
@@ -639,6 +684,8 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
    const added=await api('POST',API,{...body({...v,done:false}),repeat:rep,repeatUntil:rep==='none'?null:until});putBack(added);
    toast(added.length>1?`Added ${added.length} activities`:'Activity added',false);
   }
+  // The person chose (or confirmed) the category themselves: teach the model, quietly.
+  if(catTouched)api('POST','/api/categorize/feedback',{title:v.title,cat:v.cat}).catch(()=>{});
   sel=v.date;weekStart=startOfWeek(parse(sel));monthStart=firstOfMonth(parse(sel));$('dlg').close();render();
  }catch(err){$('err').textContent=err.message}
  finally{btn.disabled=false}
