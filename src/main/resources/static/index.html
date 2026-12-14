@@ -11,7 +11,7 @@ if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?
 document.documentElement.dataset.theme=t})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: cheerful, friendly, tidy — a pocket planner for one person's day.
@@ -241,6 +241,69 @@ body.checking main,body.checking .auth,body.checking .nav,body.checking .fab{vis
 .acct-info .ib{width:48px;height:48px;font-size:20px;flex:none;box-shadow:none}
 .acct-info b{display:block;font-size:17px;overflow-wrap:anywhere}
 .acct-info span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+/* ---------- Journal ---------- */
+#jrnDlg{max-width:780px;width:calc(100% - 24px);max-height:calc(100dvh - 32px)}
+#jrnDlg .sheet{padding:0;display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
+.jr-top{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:2px solid var(--line)}
+.jr-top h3{margin:0;flex:1;font-size:22px}
+.jr-top .btn{min-height:42px}
+.jr-body{overflow:auto;padding:18px;flex:1;overscroll-behavior:contain}
+.jr-hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.jr-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px;border:2px solid var(--line);border-radius:18px;background:#fffaf3;color:#6b4430;box-shadow:0 3px 0 var(--sh);min-height:170px;position:relative;overflow:hidden;transition:transform .15s}
+.jr-card:hover{transform:translateY(-2px)}
+.jr-card:focus-visible{outline:3px solid var(--lav2);outline-offset:3px}
+.jr-card time{font:700 13px "Plus Jakarta Sans",sans-serif;color:#9a7b66}
+.jr-card b{font:700 19px/1.25 Mali,"Plus Jakarta Sans",sans-serif;overflow-wrap:anywhere}
+.jr-card p{margin:0;font:500 15px/1.45 Mali,"Plus Jakarta Sans",sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.jr-card .mini{display:flex;gap:4px;margin-top:auto;align-items:flex-end}
+.jr-card .mini svg{width:34px;height:34px}
+.jr-card .mini img{width:46px;height:46px;object-fit:cover;border:3px solid #fff;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.25);transform:rotate(-4deg);margin-left:auto}
+.jr-empty{text-align:center;padding:30px 10px;color:var(--mute)}
+.jr-empty svg{width:120px;height:120px}
+.jr-empty h4{margin:8px 0 4px;color:var(--ink);font-size:18px}
+
+/* The editor */
+.jr-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.jr-meta input[type=date]{min-height:42px;border:2px solid var(--line);border-radius:14px;padding:4px 10px;background:var(--card)}
+.jr-meta .cal-tabs{margin:0}
+.jr-meta .cal-tabs button{padding:0 12px}
+.jpage{--u:34px;position:relative;border:2px solid var(--line);border-radius:18px;background-color:#fffaf3;color:#6b4430;overflow:hidden;box-shadow:0 4px 0 var(--sh);
+ font:500 20px/var(--u) Mali,"Plus Jakarta Sans",sans-serif}
+.jpage.grid{background-image:linear-gradient(rgb(231 160 170/.28) 1.5px,transparent 1.5px),linear-gradient(90deg,rgb(231 160 170/.28) 1.5px,transparent 1.5px);background-size:calc(var(--u)/2) calc(var(--u)/2)}
+.jpage.lines{background-image:linear-gradient(transparent calc(var(--u) - 2px),rgb(143 200 240/.55) calc(var(--u) - 2px));background-size:100% var(--u);background-position:0 14px}
+.jpage.dots{background-image:radial-gradient(rgb(185 164 251/.6) 1.6px,transparent 1.8px);background-size:calc(var(--u)/2) calc(var(--u)/2)}
+.jpage input,.jpage textarea{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;outline:0;padding:0 22px}
+.jpage input{font-weight:700;font-size:26px;height:calc(var(--u)*2);padding-top:14px}
+.jpage input::placeholder,.jpage textarea::placeholder{color:#c8ab95}
+.jpage textarea{resize:none;overflow:hidden;min-height:calc(var(--u)*10);padding-bottom:var(--u)}
+.jlayer{position:absolute;inset:0;pointer-events:none}
+.jitem{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jitem svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 0 rgb(0 0 0/.12))}
+.jitem img{display:block;width:100%;height:auto;background:#fff;padding:5%;padding-bottom:14%;border-radius:4px;box-shadow:0 2px 6px rgb(0 0 0/.25);pointer-events:none}
+.jitem.photo::before{content:"";position:absolute;left:32%;right:32%;top:-7%;height:14%;background:rgb(191 227 255/.85);border:1.5px solid rgb(0 0 0/.15);transform:rotate(-3deg)}
+.jitem.sel{outline:2.5px dashed var(--lav2);outline-offset:4px;border-radius:6px;z-index:5}
+.jitem.drag{cursor:grabbing}
+.jitem .jx,.jitem .jh{display:none;position:absolute;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);place-items:center;padding:0;box-shadow:0 2px 0 var(--sh);touch-action:none}
+.jitem.sel .jx,.jitem.sel .jh{display:grid}
+.jitem .jx{top:-18px;right:-18px;background:var(--pink)}
+.jitem .jh{bottom:-18px;right:-18px;cursor:nwse-resize;background:var(--lav)}
+.jitem .jx svg,.jitem .jh svg{width:16px;height:16px;filter:none}
+.jr-tools{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:2px solid var(--line);align-items:center}
+.jr-tools .grow{flex:1}
+.jr-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:12px 18px 0;max-height:190px;overflow:auto;border-top:2px solid var(--line)}
+.jr-tray button{all:unset;cursor:pointer;border-radius:14px;padding:4px;display:grid;place-items:center;transition:transform .12s,background .12s}
+.jr-tray button:hover,.jr-tray button:focus-visible{background:var(--bg);transform:scale(1.08)}
+.jr-tray svg{width:56px;height:56px}
+.jr-hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+@media(max-width:600px){
+ #jrnDlg{width:100%;max-width:none;height:100dvh;max-height:none;margin:0}
+ #jrnDlg .sheet{height:100dvh;max-height:none;border-radius:0;border:0}
+ .jr-body{padding:12px}
+ .jpage{--u:30px;font-size:18px}
+ .jpage input{font-size:22px}
+ .jr-hist{grid-template-columns:1fr 1fr;gap:10px}
+ .jr-card{min-height:150px;padding:12px}
+}
 /* Peeking cat: hides behind the search bar, peeks up and waves every 10 seconds */
 .peek{position:absolute;bottom:100%;right:clamp(190px,30%,320px);width:84px;height:59px;overflow:hidden;pointer-events:none}
 .peek svg{display:block;width:84px;height:59px;transform:translateY(105%);animation:peek 10s ease-in-out 2s infinite}
@@ -258,6 +321,7 @@ body.checking main,body.checking .auth,body.checking .nav,body.checking .fab{vis
   <div class="logo"><i><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>MyDay</div>
   <div class="hdr-r">
     <button class="ib pomo-btn" id="pomoBtn" aria-label="Focus timer" title="Focus timer (Pomodoro)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="pomoBtnT"></span></button>
+    <button class="ib" id="jrnBtn" aria-label="Journal" title="Journal"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5M9 11h3"/><path d="M21 7l-2 2"/></svg></button>
     <button class="ib" id="exportBtn" aria-label="Export to calendar (.ics)" title="Export to calendar (.ics)"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
     <button class="ib acct" id="acctBtn" aria-label="Account" title="Account">?</button>
   </div>
@@ -477,6 +541,40 @@ body.checking main,body.checking .auth,body.checking .nav,body.checking .fab{vis
     <div class="sheet-a">
       <button type="button" class="btn" id="acctClose">Close</button>
       <button type="button" class="btn pink" id="logoutBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Log out</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="jrnDlg" aria-labelledby="jrTitle">
+  <div class="box sheet">
+    <div class="jr-top">
+      <button type="button" class="ib" id="jrBack" aria-label="Back to journal history" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h3 id="jrTitle">Journal</h3>
+      <button type="button" class="btn pri" id="jrNew"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New page</button>
+      <button type="button" class="btn pri" id="jrSave" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Save</button>
+      <button type="button" class="ib" id="jrClose" aria-label="Close journal"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="jr-body" id="jrHistView">
+      <div class="jr-hist" id="jrHist"></div>
+    </div>
+    <div class="jr-body" id="jrEditView" hidden>
+      <div class="jr-meta">
+        <input type="date" id="jrDate" aria-label="Date">
+        <div class="cal-tabs" id="jrPaper" role="group" aria-label="Paper"><button type="button" data-paper="grid">Grid</button><button type="button" data-paper="lines">Lines</button><button type="button" data-paper="dots">Dots</button><button type="button" data-paper="plain">Plain</button></div>
+      </div>
+      <div class="jpage grid" id="jrPage">
+        <input id="jrHead" maxlength="80" placeholder="Title" aria-label="Title">
+        <textarea id="jrText" maxlength="10000" placeholder="Dear diary, today…" aria-label="Write your journal"></textarea>
+        <div class="jlayer" id="jrLayer"></div>
+      </div>
+      <p class="jr-hint">Drag stickers and photos to move them. Pull the purple corner to resize or turn them.</p>
+    </div>
+    <div class="jr-tray" id="jrTray" hidden role="group" aria-label="Stickers"></div>
+    <div class="jr-tools" id="jrTools" hidden>
+      <button type="button" class="btn yel" id="jrStk" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Stickers</button>
+      <button type="button" class="btn" id="jrPhoto"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>Photo</button>
+      <input type="file" id="jrFile" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+      <span class="grow"></span>
+      <button type="button" class="btn pink" id="jrDel" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete page</button>
     </div>
   </div>
 </dialog>
@@ -1049,7 +1147,7 @@ const initial=u=>((u.name||u.email||'?').trim()[0]||'?').toUpperCase();
 function showAuth(){
  me=null;items=[];loaded=false;
  document.body.classList.add('logged-out');
- if($('dlg').open)$('dlg').close();
+ if($('dlg').open)$('dlg').close();if($('jrnDlg').open){J.dirty=false;$('jrnDlg').close()}
  setAuthMode(authMode);
 }
 function setMe(u){
@@ -1099,6 +1197,240 @@ $('logoutBtn').onclick=async()=>{
 };
 // The welcome card shows the reading cat from the focus timer.
 {const cat=$('pomoCat').cloneNode(true);cat.removeAttribute('id');cat.setAttribute('class','pomo-cat');$('authArt').append(cat)}
+
+/* ---------- Journal stickers: drawn for MyDay (thick ink outline, flat colours, the MyDay cat) ---------- */
+const STK=(()=>{
+ const K='#2a2326',W='#fffaf4',PK='#f6b8bd',FONT=`font-family="Mali,'Plus Jakarta Sans',sans-serif" font-weight="700"`;
+ const svg=(inner,vb='0 0 100 100')=>`<svg viewBox="${vb}" aria-hidden="true"><g stroke="${K}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+ // The MyDay cat. eyes: open | down | shut | happy | glasses
+ const cat=(cx,cy,s,eyes='open',extra='')=>{
+  const e={
+   open:`<g stroke="none" fill="${K}"><ellipse cx="-11" cy="2" rx="3.4" ry="4.4"/><ellipse cx="11" cy="2" rx="3.4" ry="4.4"/></g><g stroke="none" fill="#fff"><circle cx="-10" cy="0.4" r="1.2"/><circle cx="12" cy="0.4" r="1.2"/></g>`,
+   down:`<g stroke="none" fill="${K}"><ellipse cx="-11" cy="5" rx="3.2" ry="3.2"/><ellipse cx="11" cy="5" rx="3.2" ry="3.2"/></g>`,
+   shut:`<path d="M-15 3q4 3 8 0M7 3q4 3 8 0" fill="none" stroke-width="2.6"/>`,
+   happy:`<path d="M-15 4q4-5 8 0M7 4q4-5 8 0" fill="none" stroke-width="2.6"/>`,
+   glasses:`<circle cx="-11" cy="2" r="7" fill="#fff" fill-opacity=".35" stroke-width="2.4"/><circle cx="11" cy="2" r="7" fill="#fff" fill-opacity=".35" stroke-width="2.4"/><path d="M-4 2h8" stroke-width="2.4"/><g stroke="none" fill="${K}"><circle cx="-11" cy="3" r="2.6"/><circle cx="11" cy="3" r="2.6"/></g>`
+  }[eyes];
+  return `<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M-26 -6L-22 -30L-4 -18Z M26 -6L22 -30L4 -18Z" fill="${W}"/><path d="M-21 -12L-19 -24L-10 -17Z M21 -12L19 -24L10 -17Z" fill="${PK}" stroke="none"/><ellipse cx="0" cy="0" rx="28" ry="22" fill="${W}"/><g stroke="none" fill="#f4a6b0" opacity=".8"><ellipse cx="-17" cy="10" rx="5" ry="3"/><ellipse cx="17" cy="10" rx="5" ry="3"/></g>${e}<path d="M-2.5 8h5l-2.5 2.6z" fill="#f4a6b0" stroke-width="1.6"/><path d="M0 10.6v2M-3.5 13q3.5 2 3.5-1q0 3 3.5 1" fill="none" stroke-width="1.8"/>${extra}</g>`;
+ };
+ const S={
+  'cat-read':['Reading cat',svg(`<path d="M22 100C22 76 34 66 50 66S78 76 78 100Z" fill="${W}"/>${cat(50,46,1,'down')}<path d="M24 84L50 76L76 84L76 98L50 92L24 98Z" fill="#ef6f63"/><path d="M50 76V92" /><path d="M30 86l14-4M30 91l14-4M56 82l14 4M56 87l14 4" stroke="#fff" stroke-width="2"/>`)],
+  'cat-laptop':['Cat on a laptop',svg(`${cat(50,40,0.95,'glasses')}<path d="M18 92L24 62H76L82 92Z" fill="#c9cdd6"/><path d="M12 92H88V97H12Z" fill="#9aa0ad"/><circle cx="50" cy="77" r="4" fill="#fff" stroke-width="2.5"/>`)],
+  'cat-sleep':['Sleepy cat',svg(`<path d="M8 86C8 64 26 56 50 56S92 64 92 86Z" fill="${W}"/><path d="M84 80q12-2 8-14" fill="none"/>${cat(40,62,0.8,'shut')}<path d="M70 18h10l-10 10h10M84 8h7l-7 7h7" fill="none" stroke-width="2.6"/><path d="M6 88H94" />`)],
+  'cat-music':['Cat with headphones',svg(`${cat(50,54,1,'happy','<path d="M-31 2C-31 -40 31 -40 31 2" fill="none" stroke-width="4"/><rect x="-37" y="-6" width="11" height="18" rx="5" fill="#f7b0b0"/><rect x="26" y="-6" width="11" height="18" rx="5" fill="#f7b0b0"/>')}<path d="M78 14v14M78 14l8-3v12" fill="none" stroke-width="2.6"/><circle cx="75" cy="29" r="3.4" fill="${K}" stroke="none"/><circle cx="83" cy="25" r="3.4" fill="${K}" stroke="none"/><path d="M14 22v12" fill="none" stroke-width="2.6"/><path d="M14 22l6 2" stroke-width="2.6"/><circle cx="11" cy="35" r="3.4" fill="${K}" stroke="none"/>`)],
+  'cat-cheer':['Determined cat',svg(`${cat(50,56,1,'open','<path d="M-29 -8Q0 -22 29 -8L28 -1Q0 -14 -28 -1Z" fill="#8fc8f0"/><path d="M27 -5l12 -6M28 -3l11 4" stroke-width="3"/><path d="M-16 -5l8 3M16 -5l-8 3" stroke-width="2.6"/>')}<path d="M16 14l4 6M10 22l6 2M84 14l-4 6M90 22l-6 2" stroke-width="2.6"/>`)],
+  'bear-coffee':['Bear with coffee',svg(`<circle cx="26" cy="22" r="9" fill="#f2c48d"/><circle cx="74" cy="22" r="9" fill="#f2c48d"/><circle cx="26" cy="22" r="4.5" fill="#f6a98c" stroke="none"/><circle cx="74" cy="22" r="4.5" fill="#f6a98c" stroke="none"/><ellipse cx="50" cy="42" rx="29" ry="24" fill="#f2c48d"/><g stroke="none" fill="${K}"><ellipse cx="39" cy="40" rx="3.3" ry="4"/><ellipse cx="61" cy="40" rx="3.3" ry="4"/></g><ellipse cx="50" cy="51" rx="9" ry="6.5" fill="#fbe2c2" stroke="none"/><path d="M47 48h6l-3 3z" fill="#7a4b33" stroke-width="1.5"/><g stroke="none" fill="#f4a6b0" opacity=".75"><ellipse cx="31" cy="50" rx="5" ry="3"/><ellipse cx="69" cy="50" rx="5" ry="3"/></g><path d="M36 70H64L61 96H39Z" fill="#bfe3ff"/><path d="M64 75q11 0 9 9t-11 5" fill="none"/><circle cx="34" cy="80" r="6" fill="#f2c48d"/><circle cx="62" cy="86" r="6" fill="#f2c48d"/><path d="M82 52q-4-6 1-11M90 56q-4-6 1-11" fill="none" stroke-width="2.4"/>`)],
+  'pencil':['Pencil',svg(`<g transform="rotate(-35 50 50)"><path d="M22 40H72V60H22Z" fill="#ef6f63"/><path d="M22 47H72M22 53H72" stroke-width="2"/><path d="M72 40L90 50L72 60Z" fill="#f6d7a7"/><path d="M84 47L90 50L84 53Z" fill="${K}"/><path d="M12 40H22V60H12Q8 60 8 56V44Q8 40 12 40Z" fill="#f7b0b0"/></g>`)],
+  'book':['Book',svg(`<path d="M20 18H74Q80 18 80 24V84H26Q20 84 20 78Z" fill="#ffb347"/><path d="M20 78Q20 72 26 72H80V84" fill="#fff"/><path d="M27 78H74" stroke-width="2"/><rect x="34" y="30" width="32" height="14" rx="7" fill="#fff"/>`)],
+  'planner':['Planner',svg(`<rect x="18" y="12" width="60" height="78" rx="8" fill="#ef6f63"/><path d="M78 40H88V62H78" fill="#ef6f63"/><circle cx="83" cy="51" r="3" fill="#fff"/><text x="48" y="44" text-anchor="middle" font-size="18" fill="#fff" stroke="none" ${FONT}>Plan</text><path d="M30 60H66M30 70H58" stroke="#fff" stroke-width="2.6"/>`)],
+  'mug':['Mug of tea',svg(`<path d="M22 34H70L66 88H26Z" fill="#8fc8f0"/><path d="M70 44q16 0 14 14t-16 12" fill="none" stroke-width="4"/><path d="M46 34V58" stroke-width="2"/><rect x="40" y="58" width="12" height="12" rx="2" fill="#fff" stroke-width="2.4"/><path d="M34 26q-4-8 2-14M48 26q-4-8 2-14" fill="none" stroke-width="2.6"/>`)],
+  'star':['Star',svg(`<path d="M50 10L61 36L89 38L67 56L74 84L50 69L26 84L33 56L11 38L39 36Z" fill="#ffd98a"/><g stroke="none" fill="${K}"><circle cx="43" cy="50" r="2.6"/><circle cx="57" cy="50" r="2.6"/></g><path d="M46 57q4 3 8 0" fill="none" stroke-width="2.2"/>`)],
+  'sparkle':['Sparkle',svg(`<path d="M50 8Q54 46 92 50Q54 54 50 92Q46 54 8 50Q46 46 50 8Z" fill="#ffd98a"/><path d="M82 14q1 8 8 9q-7 1-8 9q-1-8-8-9q7-1 8-9Z" fill="#b9a4fb" stroke-width="2.4"/>`)],
+  'clover':['Clover',svg(`<g fill="#8fd3c4"><path d="M50 50C34 52 22 40 30 30C34 22 46 24 50 34C54 24 66 22 70 30C78 40 66 52 50 50Z"/><path d="M50 50C52 66 40 78 30 70C22 66 24 54 34 50C24 46 22 34 30 30" /><path d="M50 50C48 66 60 78 70 70C78 66 76 54 66 50C76 46 78 34 70 30"/></g><path d="M50 50Q54 72 62 92" fill="none"/>`)],
+  'heart':['Heart',svg(`<path d="M50 86C20 66 10 50 14 34C18 18 40 16 50 32C60 16 82 18 86 34C90 50 80 66 50 86Z" fill="#f7b0b0"/><path d="M26 34q2-8 10-9" fill="none" stroke="#fff" stroke-width="4"/>`)],
+  'note-check':['Sticky note',svg(`<path d="M18 20H82V70L66 86H18Z" fill="#fff"/><path d="M66 86V70H82" fill="#f3f1f8"/><rect x="38" y="12" width="24" height="12" rx="2" fill="#bfe3ff" fill-opacity=".9" stroke-width="2.4" transform="rotate(-4 50 18)"/><path d="M32 50l10 10l22-22" fill="none" stroke="#ef6f63" stroke-width="5"/>`)],
+  'paper-aplus':['A+ paper',svg(`<path d="M22 10H66L80 24V90H22Z" fill="#fff"/><path d="M66 10V24H80" fill="#f3f1f8"/><text x="50" y="64" text-anchor="middle" font-size="34" fill="#ef6f63" stroke="none" ${FONT}>A+</text><path d="M32 76H70M32 83H58" stroke-width="2"/>`)],
+  'todo':['To-do list',svg(`<path d="M20 12H80V88H20Z" fill="#fff" transform="rotate(-4 50 50)"/><g transform="rotate(-4 50 50)" stroke-width="2.6"><rect x="28" y="24" width="10" height="10" rx="2" fill="#8fd3c4"/><path d="M30 29l3 3l6-7" fill="none"/><path d="M44 29H72"/><rect x="28" y="44" width="10" height="10" rx="2" fill="#fff"/><path d="M44 49H68"/><rect x="28" y="64" width="10" height="10" rx="2" fill="#fff"/><path d="M44 69H72"/></g>`)],
+  'alarm':['Alarm clock',svg(`<circle cx="50" cy="54" r="32" fill="#ffd98a"/><circle cx="50" cy="54" r="23" fill="#fff"/><path d="M50 40V54L60 60" fill="none"/><path d="M18 30Q20 16 32 16Q24 22 22 32M82 30Q80 16 68 16Q76 22 78 32" fill="#ef6f63"/><path d="M30 82L24 92M70 82L76 92"/>`)],
+  'cheer-up':['Cheer up!',svg(`<path d="M14 20H86Q92 20 92 26V66Q92 72 86 72H44L28 86L32 72H14Q8 72 8 66V26Q8 20 14 20Z" fill="#ffd98a"/><text x="50" y="43" text-anchor="middle" font-size="17" fill="${K}" stroke="none" ${FONT}>CHEER</text><text x="50" y="63" text-anchor="middle" font-size="17" fill="${K}" stroke="none" ${FONT}>UP!</text>`)],
+  'hundred':['100',svg(`<text x="50" y="62" text-anchor="middle" font-size="40" fill="${K}" stroke="none" font-style="italic" ${FONT}>100</text><path d="M18 72Q50 64 84 70M22 80Q50 73 80 78" fill="none" stroke="#ef6f63" stroke-width="4"/>`)],
+  'dday':['D-DAY ticket',svg(`<path d="M8 30H92V44Q86 44 86 50T92 56V70H8V56Q14 56 14 50T8 44Z" fill="#ffd98a"/><path d="M70 32V68" stroke-dasharray="3 5" stroke-width="2.4"/><text x="40" y="57" text-anchor="middle" font-size="16" fill="${K}" stroke="none" ${FONT}>D-DAY</text>`)],
+  'exclaim':['Exclamation bubble',svg(`<path d="M50 12C74 12 90 26 90 46S74 80 50 80Q44 80 38 78L20 88L24 72Q10 62 10 46C10 26 26 12 50 12Z" fill="#fff"/><path d="M50 28V52" stroke-width="7"/><circle cx="50" cy="64" r="4.5" fill="${K}" stroke="none"/>`)],
+  'zzz':['Zzz bubble',svg(`<path d="M50 16C76 16 92 28 92 46S76 76 50 76Q44 76 38 74L18 86L24 68Q8 60 8 46C8 28 24 16 50 16Z" fill="#fff"/><path d="M26 38H38L26 54H38M46 34H58L46 52H58M66 40H76L66 54H76" fill="none" stroke-width="3"/>`)],
+  'pin':['Push pin',svg(`<path d="M50 62L44 94" stroke-width="3"/><path d="M34 16H66L60 34Q74 40 74 56H26Q26 40 40 34Z" fill="#ffd98a"/><path d="M40 22H60" stroke-width="2.4"/>`)],
+  'tulip':['Flowers',svg(`<path d="M50 52V92M50 74Q34 70 30 56M50 80Q66 76 70 62" fill="none"/><path d="M30 56Q24 46 34 44Q36 54 30 56Z M70 62Q76 52 66 50Q64 60 70 62Z" fill="#8fd3c4" stroke-width="2.6"/><path d="M34 22L42 32L50 18L58 32L66 22Q70 46 50 52Q30 46 34 22Z" fill="#f7b0b0"/>`)],
+  'ruler':['Ruler',svg(`<g transform="rotate(-25 50 50)"><rect x="6" y="38" width="88" height="24" rx="3" fill="#bfe3ff"/><path d="M16 38V48M26 38V44M36 38V48M46 38V44M56 38V48M66 38V44M76 38V48M86 38V44" stroke-width="2.4"/></g>`)],
+  'good-job':['Good job badge',svg(`<path d="M50 6L60 16L74 14L76 28L88 36L82 50L88 64L76 72L74 86L60 84L50 94L40 84L26 86L24 72L12 64L18 50L12 36L24 28L26 14L40 16Z" fill="#d9ccff"/><text x="50" y="47" text-anchor="middle" font-size="15" fill="${K}" stroke="none" ${FONT}>GOOD</text><text x="50" y="64" text-anchor="middle" font-size="15" fill="${K}" stroke="none" ${FONT}>JOB!</text>`)],
+  'cloud':['Happy cloud',svg(`<path d="M24 76Q6 76 8 60Q10 46 24 46Q24 26 44 24Q60 22 66 36Q86 32 90 52Q94 76 72 76Z" fill="#fff"/><g stroke="none" fill="${K}"><circle cx="40" cy="54" r="3"/><circle cx="60" cy="54" r="3"/></g><path d="M45 62q5 4 10 0" fill="none" stroke-width="2.4"/><g stroke="none" fill="#f4a6b0" opacity=".8"><ellipse cx="32" cy="62" rx="4" ry="2.5"/><ellipse cx="68" cy="62" rx="4" ry="2.5"/></g>`)]
+ };
+ return S;
+})();
+const STK_KEYS=Object.keys(STK);
+/* ---------- Journal: write a page, decorate it with stickers and photos, read old pages again ----------
+   Positions are fractions of the page width (x, y = centre, w = width, r = turn in degrees),
+   so a page looks the same on a phone and on a laptop. */
+const JAPI='/api/journal',JMAX_ITEMS=40,JMAX_PHOTOS=10;
+const J={id:null,items:[],sel:-1,dirty:false,paper:'grid',act:null};
+const jpage=$('jrPage'),jlayer=$('jrLayer'),jtext=$('jrText');
+const jW=()=>jpage.clientWidth||1;
+const jclamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function jView(edit){
+ $('jrHistView').hidden=edit;$('jrEditView').hidden=!edit;$('jrTools').hidden=!edit;$('jrBack').hidden=!edit;
+ $('jrNew').hidden=edit;$('jrSave').hidden=!edit;
+ if(!edit)jTray(false);
+}
+async function openJournal(){
+ jView(false);$('jrTitle').textContent='Journal';$('jrHist').innerHTML='';
+ if(!$('jrnDlg').open)$('jrnDlg').showModal();
+ try{
+  const list=await api('GET',JAPI);
+  $('jrHist').innerHTML=list.length?list.map(e=>`<button type="button" class="jr-card" data-jid="${e.id}">
+   <time datetime="${esc(e.date)}">${esc(nice(e.date))}</time><b>${esc(e.title||'Untitled')}</b>${e.preview?`<p>${esc(e.preview)}</p>`:''}
+   <span class="mini">${e.stickers.map(k=>STK[k]?STK[k][1]:'').join('')}${e.photoId?`<img src="${JAPI}/images/${e.photoId}" alt="" loading="lazy">`:''}</span></button>`).join('')
+  :`<div class="jr-empty" style="grid-column:1/-1">${STK['cat-read'][1]}<h4>Your journal is empty</h4><p>Write about your day, then decorate it with stickers and photos.</p><button type="button" class="btn pri" id="jrFirst">Write the first page</button></div>`;
+ }catch(e){if(!e.auth)$('jrHist').innerHTML=`<div class="jr-empty" style="grid-column:1/-1"><h4>Can't load your journal</h4><p>${esc(e.message)}</p></div>`}
+}
+function jFill(e){
+ J.id=e?e.id:null;J.items=e?e.items.map(i=>({...i})):[];J.sel=-1;J.dirty=false;
+ $('jrDate').value=e?e.date:todayS();$('jrHead').value=e?e.title:'';jtext.value=e?e.body:'';
+ jPaper(e?e.paper:'grid');
+ $('jrTitle').textContent=e?'Edit page':'New page';$('jrDel').hidden=!e;
+ jView(true);$('jrEditView').scrollTop=0;jDraw();jSize();
+}
+async function jOpen(id){
+ try{jFill(await api('GET',`${JAPI}/${id}`))}catch(e){if(!e.auth)toast(e.message,false)}
+}
+function jPaper(p){
+ J.paper=p;jpage.className='jpage '+p;
+ document.querySelectorAll('#jrPaper button').forEach(b=>{const on=b.dataset.paper===p;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+/* The page grows with the text, and far enough down to show every sticker. */
+function jSize(){
+ jtext.style.height='auto';jtext.style.height=jtext.scrollHeight+'px';
+ let low=0;jlayer.querySelectorAll('.jitem').forEach(el=>{low=Math.max(low,el.offsetTop+el.offsetHeight/2+24)});
+ jpage.style.minHeight=low?low+'px':'';
+}
+function jItemHTML(it,k){
+ const inner=it.type==='photo'?`<img src="${JAPI}/images/${it.imageId}" alt="Photo">`:(STK[it.key]||STK.star)[1];
+ const name=it.type==='photo'?'Photo':(STK[it.key]||STK.star)[0]+' sticker';
+ return `<div class="jitem ${it.type}${k===J.sel?' sel':''}" data-k="${k}" tabindex="0" role="img" aria-label="${esc(name)}. Arrow keys move it, plus and minus resize, Delete removes it.">${inner}
+  <button type="button" class="jx" tabindex="-1" aria-label="Remove"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <span class="jh" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></span></div>`;
+}
+function jPlace(el,it){
+ const W=jW();el.style.left=it.x*W+'px';el.style.top=it.y*W+'px';el.style.width=it.w*W+'px';
+ el.style.transform=`translate(-50%,-50%) rotate(${it.r}deg)`;
+}
+function jDraw(){
+ jlayer.innerHTML=J.items.map(jItemHTML).join('');
+ jlayer.querySelectorAll('.jitem').forEach(el=>{jPlace(el,J.items[+el.dataset.k]);const img=el.querySelector('img');img&&img.addEventListener('load',jSize,{once:true})});
+ jSize();
+}
+new ResizeObserver(()=>{if(!$('jrEditView').hidden){jlayer.querySelectorAll('.jitem').forEach(el=>jPlace(el,J.items[+el.dataset.k]));jSize()}}).observe(jpage);
+function jSelect(k){
+ if(k>=0&&k!==J.items.length-1){J.items.push(...J.items.splice(k,1));k=J.items.length-1;J.dirty=true} // selected one on top
+ J.sel=k;jDraw();
+ if(k>=0)jlayer.querySelector(`.jitem[data-k="${k}"]`).focus({preventScroll:true});
+}
+function jRemove(k){J.items.splice(k,1);J.sel=-1;J.dirty=true;jDraw()}
+/* New stickers and photos land in the middle of the part of the page you are looking at. */
+function jAdd(it){
+ if(J.items.length>=JMAX_ITEMS)return toast(`A page can hold ${JMAX_ITEMS} stickers and photos.`,false);
+ const v=$('jrEditView'),W=jW(),mid=(v.getBoundingClientRect().top+v.clientHeight/2-jpage.getBoundingClientRect().top)/W;
+ J.items.push({x:jclamp(0.5+(Math.random()-.5)*.25,.15,.85),y:jclamp(mid+(Math.random()-.5)*.1,.15,5.5),r:Math.round((Math.random()-.5)*16),...it});
+ J.dirty=true;jSelect(J.items.length-1);
+}
+function jTray(open){
+ $('jrTray').hidden=!open;$('jrStk').setAttribute('aria-expanded',open);
+ if(open&&!$('jrTray').childElementCount)$('jrTray').innerHTML=STK_KEYS.map(k=>`<button type="button" data-stk="${k}" title="${esc(STK[k][0])}" aria-label="Add ${esc(STK[k][0])} sticker">${STK[k][1]}</button>`).join('');
+}
+$('jrStk').onclick=()=>jTray($('jrTray').hidden);
+$('jrTray').addEventListener('click',e=>{const b=e.target.closest('[data-stk]');if(b)jAdd({type:'sticker',key:b.dataset.stk,w:.24})});
+
+/* Photos: shrunk in the browser first (max 1600 px, JPEG), so uploads are quick and small. */
+function jShrink(file,max,q){
+ return new Promise((ok,fail)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+   c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);c.toBlob(b=>b?ok(b):fail(new Error('shrink')),'image/jpeg',q);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);fail(new Error('This photo format is not supported. Please choose a JPEG or PNG.'))};
+  img.src=url;
+ });
+}
+$('jrPhoto').onclick=()=>{
+ if(J.items.filter(i=>i.type==='photo').length>=JMAX_PHOTOS)return toast(`A page can hold ${JMAX_PHOTOS} photos.`,false);
+ $('jrFile').click();
+};
+$('jrFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const btn=$('jrPhoto');btn.disabled=true;toast('Adding photo…',false);
+ try{
+  let blob=await jShrink(f,1600,.85);
+  if(blob.size>1400000)blob=await jShrink(f,1200,.75);
+  const fd=new FormData();fd.append('file',blob,'photo.jpg');
+  const r=await fetch(`${JAPI}/images`,{method:'POST',body:fd});
+  if(r.status===401){showAuth();render();return}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||'Could not add the photo.');
+  jAdd({type:'photo',imageId:d.id,w:.42});toast('Photo added',false);
+ }catch(err){toast(err.message==='Failed to fetch'?"Can't reach the MyDay server":err.message,false)}
+ finally{btn.disabled=false}
+};
+
+/* Moving, resizing and turning with mouse, finger or pen. */
+jpage.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.jitem');
+ if(!el){if(J.sel>=0){J.sel=-1;jDraw()}return}
+ const k=+el.dataset.k;
+ if(e.target.closest('.jx')){e.preventDefault();return jRemove(k)}
+ e.preventDefault();
+ if(k!==J.sel)jSelect(k);
+ const it=J.items[J.sel],node=jlayer.querySelector(`.jitem[data-k="${J.sel}"]`);
+ const box=node.getBoundingClientRect(),cx=box.left+box.width/2,cy=box.top+box.height/2;
+ J.act=e.target.closest('.jh')
+  ?{mode:'turn',id:e.pointerId,node,cx,cy,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx),w0:it.w,r0:it.r}
+  :{mode:'move',id:e.pointerId,node,sx:e.clientX,sy:e.clientY,x0:it.x,y0:it.y};
+ node.classList.add('drag');node.setPointerCapture(e.pointerId);
+});
+jpage.addEventListener('pointermove',e=>{
+ const a=J.act;if(!a||e.pointerId!==a.id)return;
+ const it=J.items[J.sel],W=jW();
+ if(a.mode==='move'){it.x=jclamp(a.x0+(e.clientX-a.sx)/W,0,1);it.y=jclamp(a.y0+(e.clientY-a.sy)/W,0,6)}
+ else{
+  it.w=jclamp(a.w0*Math.hypot(e.clientX-a.cx,e.clientY-a.cy)/a.d0,.06,1);
+  let r=a.r0+(Math.atan2(e.clientY-a.cy,e.clientX-a.cx)-a.a0)*180/Math.PI;r=((r+540)%360)-180;it.r=Math.round(r);
+ }
+ J.dirty=true;jPlace(a.node,it);
+});
+const jEnd=e=>{const a=J.act;if(!a||e.pointerId!==a.id)return;J.act=null;a.node.classList.remove('drag');jSize()};
+jpage.addEventListener('pointerup',jEnd);jpage.addEventListener('pointercancel',jEnd);
+jlayer.addEventListener('keydown',e=>{
+ const el=e.target.closest('.jitem');if(!el)return;
+ const k=+el.dataset.k,it=J.items[k],step=e.shiftKey?.05:.01;
+ const moves={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+ if(moves[e.key]){it.x=jclamp(it.x+moves[e.key][0],0,1);it.y=jclamp(it.y+moves[e.key][1],0,6)}
+ else if(e.key==='+'||e.key==='=')it.w=jclamp(it.w*1.1,.06,1);
+ else if(e.key==='-')it.w=jclamp(it.w/1.1,.06,1);
+ else if(e.key===']')it.r=Math.min(180,it.r+5);
+ else if(e.key==='[')it.r=Math.max(-180,it.r-5);
+ else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();jRemove(k);jtext.focus();return}
+ else if(e.key==='Escape'&&J.sel>=0){e.preventDefault();e.stopPropagation();J.sel=-1;jDraw();jtext.focus();return}
+ else return;
+ e.preventDefault();J.dirty=true;J.sel=k;jPlace(el,it);el.classList.add('sel');jSize();
+});
+
+/* Saving, leaving and deleting */
+['input','change'].forEach(t=>['jrHead','jrText','jrDate'].forEach(id=>$(id).addEventListener(t,()=>{J.dirty=true;if(id==='jrText')jSize()})));
+$('jrPaper').addEventListener('click',e=>{const b=e.target.closest('[data-paper]');if(b){jPaper(b.dataset.paper);J.dirty=true}});
+async function jSave(){
+ if(!$('jrDate').value)return toast('Please pick a date.',false);
+ const body={date:$('jrDate').value,title:$('jrHead').value.trim(),body:jtext.value,paper:J.paper,
+  items:J.items.map(({type,key,imageId,x,y,w,r})=>({type,key,imageId,x:+x.toFixed(4),y:+y.toFixed(4),w:+w.toFixed(4),r}))};
+ $('jrSave').disabled=true;
+ try{
+  const saved=J.id?await api('PUT',`${JAPI}/${J.id}`,body):await api('POST',JAPI,body);
+  J.id=saved.id;J.dirty=false;$('jrDel').hidden=false;$('jrTitle').textContent='Edit page';toast('Page saved',false);
+ }catch(e){if(!e.auth)toast(e.message,false)}
+ finally{$('jrSave').disabled=false}
+}
+$('jrSave').onclick=jSave;
+$('jrnDlg').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!$('jrEditView').hidden){e.preventDefault();jSave()}});
+const jLeave=()=>!J.dirty||confirm('Leave this page without saving? Your changes will be lost.');
+$('jrBack').onclick=()=>{if(jLeave()){J.dirty=false;openJournal()}};
+$('jrClose').onclick=()=>{if($('jrEditView').hidden||jLeave()){J.dirty=false;$('jrnDlg').close()}};
+$('jrnDlg').addEventListener('cancel',e=>{if(!$('jrEditView').hidden&&!jLeave())e.preventDefault();else J.dirty=false});
+$('jrNew').onclick=()=>jFill(null);
+$('jrHist').addEventListener('click',e=>{if(e.target.closest('#jrFirst'))return jFill(null);const c=e.target.closest('[data-jid]');if(c)jOpen(c.dataset.jid)});
+$('jrDel').onclick=async()=>{
+ if(!J.id||!confirm('Delete this journal page and its photos? This cannot be undone.'))return;
+ try{await api('DELETE',`${JAPI}/${J.id}`);J.dirty=false;toast('Page deleted',false);openJournal()}catch(e){if(!e.auth)toast(e.message,false)}
+};
+$('jrnBtn').onclick=openJournal;
 
 /* ---------- Light / dark switch ---------- */
 const root=document.documentElement;

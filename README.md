@@ -28,6 +28,10 @@ MyDay/
     │   │   ├── CategoryService.java         Guesses with the shared model + a person's own corrections
     │   │   ├── CategoryController.java      REST API  /api/categorize
     │   │   └── CategoryFeedback*.java       A person's corrections (database table "category_feedback")
+    │   ├── journal/
+    │   │   ├── JournalEntry*.java           Journal pages (table "journal_entries")
+    │   │   ├── JournalImage*.java           Photos on journal pages, stored in the database (table "journal_images")
+    │   │   └── JournalController.java       REST API  /api/journal
     │   └── activity/
     │       ├── Activity.java                An activity (database table "activities")
     │       ├── ActivityRepository.java      Database queries (Spring Data JPA)
@@ -63,6 +67,13 @@ All `/api/activities` URLs need a logged-in account and only use that account's 
 | POST   | `/api/categorize/feedback`             | Teach the guesser `{title, cat}` (only for your own account) |
 | GET    | `/api/activities/export.ics`           | Download every activity as an `.ics` calendar file |
 | GET    | `/api/activities/export.ics?from=2026-12-01&to=2026-12-31` | Download only activities between two dates |
+| GET    | `/api/journal`                         | Journal history, newest first (title, date, short preview, stickers, first photo) |
+| GET    | `/api/journal/{id}`                    | One journal page                               |
+| POST   | `/api/journal`                         | New page `{date, title, body, paper, items}`    |
+| PUT    | `/api/journal/{id}`                    | Save a page                                    |
+| DELETE | `/api/journal/{id}`                    | Delete a page and its photos                   |
+| POST   | `/api/journal/images`                  | Upload a photo (multipart field `file`: JPEG, PNG or WebP, max 1.5 MB) → `{id}` |
+| GET    | `/api/journal/images/{id}`             | A photo (only its owner can open it)           |
 
 POST, PUT and bulk return a list of the activities that were saved.
 
@@ -136,6 +147,23 @@ percentage shown is calibrated. The server runs it in plain Java from a 200 KB J
 needs no extra libraries and no Python. Data, training code, results, limits and an honest note
 about which numbers not to quote are in **[ml/README.md](ml/README.md)**.
 
+### Journal
+
+The book button in the header opens the journal. Write a page in a handwriting font
+([Mali](https://fonts.google.com/specimen/Mali), free under the SIL Open Font License), pick the paper
+(grid, lines, dots or plain) and decorate it with 28 stickers drawn in the MyDay style, or with photos
+from your gallery. Drag a sticker or photo to move it, pull its purple corner to resize or turn it,
+and tap ✕ to remove it (keyboard: arrow keys move, + and − resize, [ and ] turn, Delete removes).
+All pages are kept in your history, newest first; open one to read or change it.
+
+- Positions are saved as fractions of the page width, so a page looks the same on a phone and a laptop.
+- Photos are shrunk in the browser (max 1600 px, JPEG) before uploading and stored in the database,
+  because Render's disk is wiped on every deploy. Limits: 1.5 MB per photo, 10 photos per page,
+  40 stickers and photos per page, 30 MB of photos per account.
+- The server checks the first bytes of each upload, so only real JPEG, PNG or WebP files are stored.
+- A photo can only be opened by its owner. The browser must ask the server before reusing a saved
+  copy, so on a shared computer the next person never sees someone else's photos.
+
 ## Tests
 
 ```
@@ -144,7 +172,8 @@ about which numbers not to quote are in **[ml/README.md](ml/README.md)**.
 
 `CategoryModelTest` checks that the Java classifier gives the same probabilities as the Python
 one; `CategoryApiTest` checks the endpoints, login and that one person's corrections never change
-another person's suggestions.
+another person's suggestions. `JournalApiTest` checks that pages and photos are private to their
+owner, that only real photos are accepted, and that removed photos are deleted.
 
 ## Run it
 
