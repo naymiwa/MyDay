@@ -157,9 +157,12 @@ dialog::backdrop{background:rgb(20 18 30/.45)}
  .sheet{border-radius:26px 26px 0 0;border-bottom:0;max-height:90dvh;overflow:auto}
 }
 .hdr-r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-/* Drag and drop: drag the ⠿ handle up or down in the list, or onto a day in the week strip */
-.acts .grip{cursor:grab;touch-action:none}
-.acts .grip:hover{background:var(--lav)}
+/* Drag and drop: drag a card up or down in the list, or onto a day in the calendar.
+   Mouse: just drag. Touch: press and hold the card for a moment, then drag. */
+#list .item .card{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#list .item .card :is(button,a){cursor:pointer}
+#list .item .card:focus-visible{outline:3px solid var(--lav2);outline-offset:3px}
+#list .item .card.lift{transform:scale(1.02);transition:transform .15s;box-shadow:0 8px 0 var(--sh)}
 .item.moving .card{opacity:.35;outline:3px dashed var(--lav2);box-shadow:none}
 .item.moving .time{color:var(--lav2)}
 .ghost-card{position:fixed;z-index:40;pointer-events:none;margin:0;box-shadow:0 10px 0 var(--sh);transform:rotate(-1.5deg)}
@@ -576,10 +579,10 @@ function render(){
   const off=!loaded;
   $('list').innerHTML=`<li class="box empty"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="14" width="52" height="48" rx="10" fill="var(--yel)" stroke="var(--line)" stroke-width="3"/><path d="M10 28h52M24 8v12M48 8v12" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="44" r="3" fill="var(--line)"/><circle cx="44" cy="44" r="3" fill="var(--line)"/><path d="M30 52q6 4 12 0" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></svg><h4>${off?"Can't reach the server":day.length?'No matches':'This day is still empty'}</h4><p>${off?'Make sure the MyDay Java server is running, then try again.':day.length?'Try another filter or keyword.':'Add your first activity for this day.'}</p>${off?'<button class="btn yel" data-retry>Try again</button>':'<button class="btn pri" data-add>Add activity</button>'}</li>`;return}
  $('list').innerHTML=list.map(i=>{const c=catOf(i.cat),cur=isToday&&!i.done&&toM(i.start)<=nowM&&nowM<toM(i.end||i.start);
-  return `<li class="item${i.done?' done':''}${cur?' now':''}"><div class="time">${esc(i.start)}<small>${i.end?'– '+esc(i.end):''}</small></div>
-  <div class="box card"><button class="chk" data-t="${esc(i.id)}" aria-label="${i.done?'Mark as not done':'Mark as done'}: ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></button>
+  return `<li class="item${i.done?' done':''}${cur?' now':''}" data-id="${esc(i.id)}"><div class="time">${esc(i.start)}<small>${i.end?'– '+esc(i.end):''}</small></div>
+  <div class="box card" tabindex="0" aria-roledescription="draggable activity" aria-label="${esc(i.title)}, ${esc(i.start)}. Drag to move, or press the up and down arrow keys." title="Drag to change the time, or onto a day"><button class="chk" data-t="${esc(i.id)}" aria-label="${i.done?'Mark as not done':'Mark as done'}: ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></button>
   <div><h4>${esc(i.title)}</h4>${i.note?`<p>${esc(i.note)}</p>`:''}<span class="tag" style="background:${c.c}">${c.n}</span>${i.seriesId&&REP_TAG[i.repeat]?`<span class="tag rep"><svg class="ico" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>${REP_TAG[i.repeat]}</span>`:''}</div>
-  <div class="acts"><button class="grip" data-g="${esc(i.id)}" aria-label="Move ${esc(i.title)}: drag up or down, or press the arrow keys" title="Drag up/down to change the time, or onto a day"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:3.6"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button><button class="ed" data-e="${esc(i.id)}" aria-label="Edit ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button><button class="del" data-x="${esc(i.id)}" aria-label="Delete ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div></li>`}).join('');
+  <div class="acts"><button class="ed" data-e="${esc(i.id)}" aria-label="Edit ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button><button class="del" data-x="${esc(i.id)}" aria-label="Delete ${esc(i.title)}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div></li>`}).join('');
 }
 
 $('fCat').innerHTML=CATS.map((c,k)=>`<label><input type="radio" name="cat" value="${c.id}"${k===0?' checked':''}><span style="background:${c.c}">${c.n}</span></label>`).join('');
@@ -710,13 +713,13 @@ $('undo').onclick=async()=>{$('toast').classList.remove('show');const f=undoFn;u
  try{await f()}catch(e){toast(e.message,false)}};
 
 /* ---------- Drag and drop ----------
-   Drag the ⠿ handle of a card up or down the list: the activities swap time slots,
+   Drag a card up or down the list (on touch screens: press and hold it first): the activities swap time slots,
    so the times stay where they are and only the order changes (each activity keeps
    its own length). Drop on a day in the week strip to move it to that day instead.
-   With the keyboard: focus ⠿ and press ↑ or ↓. */
+   With the keyboard: focus a card and press ↑ or ↓. */
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
 const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
-const itemOf=li=>{const g=li.querySelector('.grip');return g&&items.find(i=>i.id===g.dataset.g)};
+const itemOf=li=>items.find(i=>i.id===li.dataset.id);
 const listOrder=()=>[...$('list').querySelectorAll('.item')].map(itemOf).filter(Boolean);
 function timesAt(it,startMin){
  const len=it.end?toMin(it.end)-toMin(it.start):0,end=Math.min(startMin+len,23*60+59);
@@ -753,17 +756,28 @@ function moveToDay(it,date){
 }
 function setOverDay(el){if(overDay===el)return;overDay&&overDay.classList.remove('over');overDay=el;el&&el.classList.add('over')}
 
+/* Mouse: dragging more than 6px starts a move, a plain click stays a click.
+   Touch: a quick swipe scrolls the page as usual; press and hold (0.3 s) to pick the card up. */
+const HOLD_MS=300;
+function cancelHold(){if(drag&&drag.timer){clearTimeout(drag.timer);drag.li.querySelector('.card').classList.remove('lift')}}
 document.addEventListener('pointerdown',e=>{
- const g=e.target.closest('.grip');if(!g||e.button>0)return;
- const it=items.find(i=>i.id===g.dataset.g),li=g.closest('.item');
- if(it&&li)drag={it,li,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+ const card=e.target.closest('#list .item .card');
+ if(!card||e.button>0||e.target.closest('button,a,input,select,textarea'))return;
+ const li=card.closest('.item'),it=itemOf(li);if(!it)return;
+ drag={it,li,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,touch:e.pointerType!=='mouse',ready:e.pointerType==='mouse'};
+ if(drag.touch)drag.timer=setTimeout(()=>{if(!drag)return;drag.timer=null;drag.ready=true;card.classList.add('lift');navigator.vibrate&&navigator.vibrate(15)},HOLD_MS);
 });
+// While a card is held or dragged on a touch screen, the finger must not scroll the page.
+document.addEventListener('touchmove',e=>{if(drag&&drag.ready)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(drag&&drag.touch)e.preventDefault()});
 window.addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  drag.px=e.clientX;drag.py=e.clientY;
  if(!drag.on){
-  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
-  const card=drag.li.querySelector('.card'),r=card.getBoundingClientRect();
+  const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
+  if(!drag.ready){if(far>10){cancelHold();drag=null}return}  // touch: moved before the hold = scrolling
+  if(far<6)return;
+  const card=drag.li.querySelector('.card');card.classList.remove('lift');const r=card.getBoundingClientRect();
   drag.on=true;drag.dx=drag.x-r.left;drag.dy=drag.y-r.top;
   drag.ghost=card.cloneNode(true);drag.ghost.classList.add('ghost-card');drag.ghost.style.width=r.width+'px';
   document.body.append(drag.ghost);drag.li.classList.add('moving');document.body.classList.add('dragging');
@@ -792,7 +806,7 @@ function autoScroll(){
 }
 window.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;if(!d.on)return;
+ cancelHold();const d=drag;drag=null;d.li.querySelector('.card').classList.remove('lift');if(!d.on)return;
  skipClick=true;setTimeout(()=>skipClick=false,0);
  d.ghost.remove();d.li.classList.remove('moving');document.body.classList.remove('dragging');
  const day=overDay;setOverDay(null);
@@ -800,18 +814,18 @@ window.addEventListener('pointerup',e=>{
 });
 window.addEventListener('pointercancel',e=>{
  if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;if(!d.on)return;
+ cancelHold();const d=drag;drag=null;d.li.querySelector('.card').classList.remove('lift');if(!d.on)return;
  d.ghost.remove();document.body.classList.remove('dragging');setOverDay(null);render();
 });
-/* Keyboard: ↑ / ↓ on the handle swaps with the activity above / below. */
+/* Keyboard: ↑ / ↓ on a focused card swaps it with the activity above / below. */
 document.addEventListener('keydown',async e=>{
- const g=e.target.closest&&e.target.closest('.grip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+ const g=e.target.matches&&e.target.matches('#list .item .card')&&e.target;if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
  e.preventDefault();
- const order=listOrder(),k=order.findIndex(i=>i.id===g.dataset.g),j=k+(e.key==='ArrowUp'?-1:1);
+ const order=listOrder(),k=order.findIndex(i=>i.id===g.closest('.item').dataset.id),j=k+(e.key==='ArrowUp'?-1:1);
  if(k<0||j<0||j>=order.length)return;
  const it=order[k];[order[k],order[j]]=[order[j],order[k]];
  await saveOrder(order,it);
- const again=document.querySelector(`.grip[data-g="${it.id}"]`);again&&again.focus();
+ const again=document.querySelector(`#list .item[data-id="${CSS.escape(String(it.id))}"] .card`);again&&again.focus();
 });
 
 document.addEventListener('click',async e=>{if(skipClick)return;const b=e.target.closest('button');if(!b)return;

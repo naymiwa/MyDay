@@ -96,12 +96,13 @@ On a phone, the Today button lives in the bottom menu.
 
 ### Moving activities (drag and drop)
 
-Drag the ⠿ handle on a card up or down the list. The time slots stay where they are and the
+Drag a card up or down the list (on a phone: press and hold the card for a moment, then drag;
+a quick swipe still scrolls the page). The time slots stay where they are and the
 activities swap places: drag the 06:00 activity below the 16:30 one and it now starts at
 16:30, while the ones in between move up a slot (each activity keeps its own length).
 While dragging, every card already shows the time it will get.
-Drop a card on a day in the week strip to move it to that day at the same time.
-With the keyboard, focus ⠿ and press ↑ or ↓. Moving a repeating activity only moves that
+Drop a card on a day in the calendar to move it to that day at the same time.
+With the keyboard, focus a card (Tab) and press ↑ or ↓. Moving a repeating activity only moves that
 one date. Every move can be undone.
 
 ### Focus timer (Pomodoro)
